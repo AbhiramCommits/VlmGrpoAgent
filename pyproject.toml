@@ -23,6 +23,7 @@ ignore = ["E501", "B008", "UP007", "UP038", "B905"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]
 addopts = "-ra"
 markers = [
     "slow: end-to-end tests that take more than a few seconds",

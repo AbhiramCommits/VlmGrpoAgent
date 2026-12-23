@@ -34,6 +34,10 @@ TURN_REMINDER = (
 )
 
 
+# Sent back when a reply had neither a tool call nor an answer.
+NO_ACTION_REPLY = "Your previous reply had no parseable <tool> or <answer> block. " + TURN_REMINDER
+
+
 def build_messages(question: str, history: list[dict[str, str]] | None = None) -> list[dict[str, Any]]:
     """Build the chat messages for the current turn.
 

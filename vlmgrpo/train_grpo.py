@@ -1,7 +1,7 @@
 """GRPO / RLVR online RL loop starting from the SFT cold-start checkpoint.
 
 Per step:
-  1. sample a group of G rollouts for one prompt at temperature T
+  1. sample G rollouts for each of P prompts at temperature T
   2. score every rollout with the verifiable reward stack (no reward model)
   3. compute group-relative advantages (skip zero-variance groups)
   4. token-level policy gradient over assistant tokens with PPO clipping + KL
@@ -20,9 +20,9 @@ from pathlib import Path
 from typing import Any
 
 import torch
-from PIL import Image
 
 from .agent import make_generator, run_episodes
+from .collate import collate_turns
 from .config import RunConfig, load_config
 from .grpo import compute_advantages, grpo_loss, token_logprobs
 from .prompts import build_messages, format_prompt
@@ -32,7 +32,6 @@ from .tasks.families import TaskItem
 from .tracking import Tracker
 from .utils import (
     count_params,
-    encode_text,
     git_sha,
     human_hours,
     read_jsonl,
@@ -42,14 +41,6 @@ from .utils import (
     write_json,
 )
 from .verify import verify_answer, verify_tool_trace
-
-IMAGE_CACHE: dict[str, Image.Image] = {}
-
-
-def _image(path: str) -> Image.Image:
-    if path not in IMAGE_CACHE:
-        IMAGE_CACHE[path] = Image.open(path).convert("RGB")
-    return IMAGE_CACHE[path]
 
 
 def build_turn_examples(
@@ -83,46 +74,9 @@ def build_turn_examples(
     return examples
 
 
-def collate_grpo(processor: Any, device: str, max_length: int, records: list[dict[str, Any]]) -> dict[str, Any]:
-    tokenizer = processor.tokenizer
-    eos_id = getattr(tokenizer, "eos_token_id", None)
-    pad_id = getattr(tokenizer, "pad_token_id", 0) or 0
-    input_ids, labels, attn, pv, pm, advs = [], [], [], [], [], []
-    for rec in records:
-        enc = processor(text=[rec["prompt_text"]], images=[_image(rec["image_path"])],
-                        return_tensors="pt", padding=False)
-        prefix = enc["input_ids"][0].tolist()
-        target = encode_text(tokenizer, rec["target_text"])
-        if eos_id is not None:
-            target = target + [eos_id]
-        if len(prefix) + len(target) > max_length:
-            keep = max(16, max_length - len(target))
-            prefix = prefix[-keep:]
-        ids = prefix + target
-        input_ids.append(ids)
-        labels.append([-100] * len(prefix) + target)
-        attn.append([1] * len(ids))
-        if enc.get("pixel_values") is not None:
-            pv.append(enc["pixel_values"][0])
-        if enc.get("pixel_attention_mask") is not None:
-            pm.append(enc["pixel_attention_mask"][0])
-        advs.append(rec["advantage"])
-    max_len = max(len(x) for x in input_ids)
-    for i in range(len(input_ids)):
-        pad = max_len - len(input_ids[i])
-        input_ids[i] += [pad_id] * pad
-        labels[i] += [-100] * pad
-        attn[i] += [0] * pad
-    batch: dict[str, Any] = {
-        "input_ids": torch.tensor(input_ids, dtype=torch.long, device=device),
-        "attention_mask": torch.tensor(attn, dtype=torch.long, device=device),
-        "labels": torch.tensor(labels, dtype=torch.long, device=device),
-        "advantages": torch.tensor(advs, dtype=torch.float32, device=device),
-    }
-    if pv:
-        batch["pixel_values"] = torch.stack(pv).to(device)
-    if pm:
-        batch["pixel_attention_mask"] = torch.stack(pm).to(device)
+def collate_grpo(processor: Any, device: str, cfg: RunConfig, records: list[dict[str, Any]]) -> dict[str, Any]:
+    batch = collate_turns(processor, device, cfg.grpo.max_length, records, cfg.grpo.max_new_tokens)
+    batch["advantages"] = torch.tensor([r["advantage"] for r in records], dtype=torch.float32, device=device)
     return batch
 
 
@@ -148,16 +102,16 @@ def update_policy(
     for chunk in chunks:
         if not chunk:
             continue
-        batch = collate_grpo(processor, device, cfg.grpo.max_length, chunk)
+        batch = collate_grpo(processor, device, cfg, chunk)
         with torch.no_grad():
-            old = token_logprobs(model, batch)
             ref = token_logprobs(ref_model, batch)
         new = token_logprobs(model, batch, need_entropy=True)
         if new["n_tokens"] == 0:
             continue
         out = grpo_loss(
             new["logp"],
-            old["logp"],
+            # One update per batch of rollouts, so the sampling policy is the current one.
+            new["logp"].detach(),
             ref["logp"],
             new["adv"],
             clip_eps=cfg.grpo.clip_eps,
@@ -280,7 +234,7 @@ def train(cfg: RunConfig, sft_checkpoint: str | Path | None = None, max_steps: i
         temperature=cfg.grpo.temperature,
         top_p=cfg.grpo.top_p,
         do_sample=True,
-        batch_size=cfg.grpo.group_size,
+        batch_size=cfg.grpo.group_size * cfg.grpo.prompts_per_step,
         backend=cfg.grpo.rollout_backend,
     )
     gcfg = replace(cfg, rollout=rollout_cfg, reward=cfg.reward)
@@ -298,36 +252,48 @@ def train(cfg: RunConfig, sft_checkpoint: str | Path | None = None, max_steps: i
 
     for step in range(1, steps + 1):
         step_start = time.perf_counter()
-        if cursor >= len(order):
-            rng.shuffle(order)
-            cursor = 0
-        item = train_items[order[cursor]]
-        cursor += 1
+        prompts: list[TaskItem] = []
+        for _ in range(cfg.grpo.prompts_per_step):
+            if cursor >= len(order):
+                rng.shuffle(order)
+                cursor = 0
+            prompts.append(train_items[order[cursor]])
+            cursor += 1
 
         model.eval()
-        group_items = [TaskItem.from_dict(item.to_dict()) for _ in range(cfg.grpo.group_size)]
+        size = cfg.grpo.group_size
+        group_items = [TaskItem.from_dict(item.to_dict()) for item in prompts for _ in range(size)]
         trajectories = run_episodes(
             model, processor, group_items, gcfg, generator=generator, tier=tier, device=device
         )
         rollouts_done += len(trajectories)
-        rewards = [reward_breakdown(t, item, cfg) for t in trajectories]
+        rewards = [reward_breakdown(t, item, cfg) for t, item in zip(trajectories, group_items)]
         reward_values = [r["total"] for r in rewards]
         reward_history.extend(reward_values)
         completion_history.extend(
             1.0 if (r["answer_correct"] > 0 and r["required_tool_used"] > 0) else 0.0 for r in rewards
         )
-        advantages, adv_stats = compute_advantages(reward_values, skip_zero_variance=cfg.grpo.skip_zero_variance)
+        group_advantages, group_stats, examples = [], [], []
+        for start in range(0, len(trajectories), size):
+            adv, stats = compute_advantages(
+                reward_values[start : start + size], skip_zero_variance=cfg.grpo.skip_zero_variance
+            )
+            group_advantages.append(adv)
+            group_stats.append(stats)
+            if not (stats["skipped"] and cfg.grpo.skip_zero_variance):
+                examples += build_turn_examples(
+                    trajectories[start : start + size], group_items[start : start + size], adv, processor, cfg
+                )
+        advantages = torch.cat(group_advantages)
+        zero_groups = sum(1 for stats in group_stats if stats["skipped"])
+        skipped_groups += zero_groups
 
         update_stats: dict[str, Any] = {}
-        if adv_stats["skipped"]:
-            skipped_groups += 1
-        else:
-            examples = build_turn_examples(trajectories, group_items, advantages, processor, cfg)
-            if examples:
-                update_stats = update_policy(
-                    model, ref_model, examples, optimizer, scheduler, cfg, processor, device,
-                    micro_batch=max(1, min(2, cfg.grpo.group_size)),
-                )
+        if examples:
+            update_stats = update_policy(
+                model, ref_model, examples, optimizer, scheduler, cfg, processor, device, cfg.grpo.micro_batch
+            )
+            generator.sync(model)
 
         step_seconds = time.perf_counter() - step_start
         if device == "mps":
@@ -338,12 +304,12 @@ def train(cfg: RunConfig, sft_checkpoint: str | Path | None = None, max_steps: i
             "phase": "grpo",
             "step": step,
             "split": "train",
-            "task_id": item.task_id,
-            "family": item.family,
+            "task_ids": [item.task_id for item in prompts],
+            "families": [item.family for item in prompts],
             "reward_mean": round(sum(reward_values) / len(reward_values), 4),
-            "reward_std": adv_stats["std"],
-            "reward_min": adv_stats["min"],
-            "reward_max": adv_stats["max"],
+            "reward_std_within_group": round(sum(g["std"] for g in group_stats) / len(group_stats), 4),
+            "reward_min": round(min(reward_values), 4),
+            "reward_max": round(max(reward_values), 4),
             "answer_correct": round(sum(r["answer_correct"] for r in rewards) / len(rewards), 4),
             "tool_schema_valid_rate": round(
                 sum(r["tool_schema_valid_rate"] for r in rewards) / len(rewards), 4
@@ -364,11 +330,12 @@ def train(cfg: RunConfig, sft_checkpoint: str | Path | None = None, max_steps: i
             "mean_turns": round(sum(t.n_turns for t in trajectories) / len(trajectories), 3),
             "advantage_mean": round(float(advantages.mean()), 6),
             "advantage_max_abs": round(float(advantages.abs().max()), 6),
-            "group_skipped": adv_stats["skipped"],
-            "skipped_group_rate": round(skipped_groups / step, 4),
+            "groups": len(group_stats),
+            "zero_advantage_groups": zero_groups,
+            "zero_advantage_fraction": round(zero_groups / len(group_stats), 4),
             "step_seconds": round(step_seconds, 2),
             "wall_clock_sec": round(time.perf_counter() - t0, 1),
-            **{k: update_stats.get(k) for k in ("loss", "pg_loss", "kl", "clip_fraction", "ratio_mean", "entropy", "tokens")},
+            **{k: update_stats.get(k) for k in ("loss", "pg_loss", "kl", "clip_fraction", "ratio_mean", "entropy", "tokens", "examples")},
             "lr": round(scheduler.get_last_lr()[0], 8),
             "peak_memory_mb": peak,
         }
@@ -379,7 +346,7 @@ def train(cfg: RunConfig, sft_checkpoint: str | Path | None = None, max_steps: i
             f"[grpo] step {step}/{steps} reward={row['reward_mean']:.3f} "
             f"ans={row['answer_correct']:.2f} trace={row['required_tool_used']:.2f} "
             f"schema={row['tool_schema_valid_rate']:.2f} kl={row.get('kl') or 0:.4f} "
-            f"turns={row['mean_turns']:.2f} skip={row['group_skipped']} ({step_seconds:.0f}s)"
+            f"turns={row['mean_turns']:.2f} zero_adv={zero_groups}/{len(group_stats)} ({step_seconds:.1f}s)"
         )
 
     wall = time.perf_counter() - t0
@@ -398,6 +365,9 @@ def train(cfg: RunConfig, sft_checkpoint: str | Path | None = None, max_steps: i
         "trainable_params": trainable,
         "steps": steps,
         "group_size": cfg.grpo.group_size,
+        "prompts_per_step": cfg.grpo.prompts_per_step,
+        "rollout_backend": generator.name,
+        "groups": steps * cfg.grpo.prompts_per_step,
         "skipped_groups": skipped_groups,
         "rollouts": rollouts_done,
         "rollouts_per_min": rollouts_per_min,
