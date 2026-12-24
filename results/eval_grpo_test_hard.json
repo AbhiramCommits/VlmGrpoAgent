@@ -1,70 +1,1603 @@
 {
   "checkpoint": "grpo",
-  "checkpoint_path": "runs/tiny-main/grpo",
+  "checkpoint_path": "runs/small-main/grpo",
   "split": "test_hard",
   "k": 4,
-  "n_items": 4,
-  "n_rollouts": 16,
-  "pass@1": 0.0,
-  "pass@k": 0.0,
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "n_items": 40,
+  "n_rollouts": 480,
+  "pass@1": 0.0167,
   "task_completion_rate": 0.0,
-  "tool_call_schema_validity": 0.1538,
-  "tool_call_schema_validity_rollout_mean": 0.125,
-  "mean_turns": 2.625,
-  "perception_recall": 0.2894,
-  "tool_trace_rate": 0.0,
-  "format_rate": 0.4375,
-  "mean_reward": 0.0578,
+  "tool_trace_rate": 0.25,
+  "format_rate": 0.9979,
+  "perception_recall": 0.7941,
+  "tool_call_schema_validity": 0.9485,
+  "pass@k": 0.0583,
+  "rates": {
+    "pass@1": {
+      "num": 8.0,
+      "den": 480.0,
+      "rate": 0.0167,
+      "ci95": [
+        0.0042,
+        0.0333
+      ]
+    },
+    "task_completion_rate": {
+      "num": 0.0,
+      "den": 480.0,
+      "rate": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ]
+    },
+    "tool_trace_rate": {
+      "num": 120.0,
+      "den": 480.0,
+      "rate": 0.25,
+      "ci95": [
+        0.125,
+        0.4
+      ]
+    },
+    "format_rate": {
+      "num": 479.0,
+      "den": 480.0,
+      "rate": 0.9979,
+      "ci95": [
+        0.9938,
+        1.0
+      ]
+    },
+    "perception_recall": {
+      "num": 381.1704,
+      "den": 480.0,
+      "rate": 0.7941,
+      "ci95": [
+        0.727,
+        0.8579
+      ]
+    },
+    "tool_call_schema_validity": {
+      "num": 681.0,
+      "den": 718.0,
+      "rate": 0.9485,
+      "ci95": [
+        0.9122,
+        0.9743
+      ]
+    },
+    "pass@k": {
+      "num": 7.0,
+      "den": 120.0,
+      "rate": 0.0583,
+      "ci95": [
+        0.0167,
+        0.1083
+      ]
+    }
+  },
+  "greedy": {
+    "pass@1": {
+      "num": 2.0,
+      "den": 40.0,
+      "rate": 0.05,
+      "ci95": [
+        0.0,
+        0.125
+      ]
+    },
+    "task_completion_rate": {
+      "num": 0.0,
+      "den": 40.0,
+      "rate": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ]
+    },
+    "tool_trace_rate": {
+      "num": 10.0,
+      "den": 40.0,
+      "rate": 0.25,
+      "ci95": [
+        0.125,
+        0.4
+      ]
+    },
+    "format_rate": {
+      "num": 40.0,
+      "den": 40.0,
+      "rate": 1.0,
+      "ci95": [
+        1.0,
+        1.0
+      ]
+    },
+    "perception_recall": {
+      "num": 31.3392,
+      "den": 40.0,
+      "rate": 0.7835,
+      "ci95": [
+        0.708,
+        0.8576
+      ]
+    },
+    "tool_call_schema_validity": {
+      "num": 59.0,
+      "den": 60.0,
+      "rate": 0.9833,
+      "ci95": [
+        0.9444,
+        1.0
+      ]
+    }
+  },
+  "counts_per_task": {
+    "pass@1": {
+      "test_hard-chart_agg-0000-1234": [
+        0.0,
+        12.0
+      ],
+      "test_hard-chart_agg-0001-1241": [
+        0.0,
+        12.0
+      ],
+      "test_hard-chart_agg-0002-1248": [
+        0.0,
+        12.0
+      ],
+      "test_hard-chart_agg-0003-1255": [
+        1.0,
+        12.0
+      ],
+      "test_hard-chart_agg-0004-1262": [
+        0.0,
+        12.0
+      ],
+      "test_hard-chart_agg-0005-1269": [
+        0.0,
+        12.0
+      ],
+      "test_hard-chart_agg-0006-1276": [
+        0.0,
+        12.0
+      ],
+      "test_hard-chart_agg-0007-1283": [
+        0.0,
+        12.0
+      ],
+      "test_hard-chart_agg-0008-1290": [
+        0.0,
+        12.0
+      ],
+      "test_hard-chart_agg-0009-1297": [
+        0.0,
+        12.0
+      ],
+      "test_hard-doc_table-0000-11234": [
+        0.0,
+        12.0
+      ],
+      "test_hard-doc_table-0001-11241": [
+        0.0,
+        12.0
+      ],
+      "test_hard-doc_table-0002-11248": [
+        0.0,
+        12.0
+      ],
+      "test_hard-doc_table-0003-11255": [
+        0.0,
+        12.0
+      ],
+      "test_hard-doc_table-0004-11262": [
+        0.0,
+        12.0
+      ],
+      "test_hard-doc_table-0005-11269": [
+        1.0,
+        12.0
+      ],
+      "test_hard-doc_table-0006-11276": [
+        1.0,
+        12.0
+      ],
+      "test_hard-doc_table-0007-11283": [
+        0.0,
+        12.0
+      ],
+      "test_hard-doc_table-0008-11290": [
+        0.0,
+        12.0
+      ],
+      "test_hard-doc_table-0009-11297": [
+        0.0,
+        12.0
+      ],
+      "test_hard-screenshot_ui-0000-21234": [
+        0.0,
+        12.0
+      ],
+      "test_hard-screenshot_ui-0001-21241": [
+        0.0,
+        12.0
+      ],
+      "test_hard-screenshot_ui-0002-21248": [
+        0.0,
+        12.0
+      ],
+      "test_hard-screenshot_ui-0003-21255": [
+        0.0,
+        12.0
+      ],
+      "test_hard-screenshot_ui-0004-21262": [
+        0.0,
+        12.0
+      ],
+      "test_hard-screenshot_ui-0005-21269": [
+        0.0,
+        12.0
+      ],
+      "test_hard-screenshot_ui-0006-21276": [
+        0.0,
+        12.0
+      ],
+      "test_hard-screenshot_ui-0007-21283": [
+        0.0,
+        12.0
+      ],
+      "test_hard-screenshot_ui-0008-21290": [
+        0.0,
+        12.0
+      ],
+      "test_hard-screenshot_ui-0009-21297": [
+        0.0,
+        12.0
+      ],
+      "test_hard-multi_frame-0000-31234": [
+        0.0,
+        12.0
+      ],
+      "test_hard-multi_frame-0001-31241": [
+        0.0,
+        12.0
+      ],
+      "test_hard-multi_frame-0002-31248": [
+        0.0,
+        12.0
+      ],
+      "test_hard-multi_frame-0003-31255": [
+        1.0,
+        12.0
+      ],
+      "test_hard-multi_frame-0004-31262": [
+        0.0,
+        12.0
+      ],
+      "test_hard-multi_frame-0005-31269": [
+        3.0,
+        12.0
+      ],
+      "test_hard-multi_frame-0006-31276": [
+        0.0,
+        12.0
+      ],
+      "test_hard-multi_frame-0007-31283": [
+        0.0,
+        12.0
+      ],
+      "test_hard-multi_frame-0008-31290": [
+        0.0,
+        12.0
+      ],
+      "test_hard-multi_frame-0009-31297": [
+        1.0,
+        12.0
+      ]
+    },
+    "task_completion_rate": {
+      "test_hard-chart_agg-0000-1234": [
+        0.0,
+        12.0
+      ],
+      "test_hard-chart_agg-0001-1241": [
+        0.0,
+        12.0
+      ],
+      "test_hard-chart_agg-0002-1248": [
+        0.0,
+        12.0
+      ],
+      "test_hard-chart_agg-0003-1255": [
+        0.0,
+        12.0
+      ],
+      "test_hard-chart_agg-0004-1262": [
+        0.0,
+        12.0
+      ],
+      "test_hard-chart_agg-0005-1269": [
+        0.0,
+        12.0
+      ],
+      "test_hard-chart_agg-0006-1276": [
+        0.0,
+        12.0
+      ],
+      "test_hard-chart_agg-0007-1283": [
+        0.0,
+        12.0
+      ],
+      "test_hard-chart_agg-0008-1290": [
+        0.0,
+        12.0
+      ],
+      "test_hard-chart_agg-0009-1297": [
+        0.0,
+        12.0
+      ],
+      "test_hard-doc_table-0000-11234": [
+        0.0,
+        12.0
+      ],
+      "test_hard-doc_table-0001-11241": [
+        0.0,
+        12.0
+      ],
+      "test_hard-doc_table-0002-11248": [
+        0.0,
+        12.0
+      ],
+      "test_hard-doc_table-0003-11255": [
+        0.0,
+        12.0
+      ],
+      "test_hard-doc_table-0004-11262": [
+        0.0,
+        12.0
+      ],
+      "test_hard-doc_table-0005-11269": [
+        0.0,
+        12.0
+      ],
+      "test_hard-doc_table-0006-11276": [
+        0.0,
+        12.0
+      ],
+      "test_hard-doc_table-0007-11283": [
+        0.0,
+        12.0
+      ],
+      "test_hard-doc_table-0008-11290": [
+        0.0,
+        12.0
+      ],
+      "test_hard-doc_table-0009-11297": [
+        0.0,
+        12.0
+      ],
+      "test_hard-screenshot_ui-0000-21234": [
+        0.0,
+        12.0
+      ],
+      "test_hard-screenshot_ui-0001-21241": [
+        0.0,
+        12.0
+      ],
+      "test_hard-screenshot_ui-0002-21248": [
+        0.0,
+        12.0
+      ],
+      "test_hard-screenshot_ui-0003-21255": [
+        0.0,
+        12.0
+      ],
+      "test_hard-screenshot_ui-0004-21262": [
+        0.0,
+        12.0
+      ],
+      "test_hard-screenshot_ui-0005-21269": [
+        0.0,
+        12.0
+      ],
+      "test_hard-screenshot_ui-0006-21276": [
+        0.0,
+        12.0
+      ],
+      "test_hard-screenshot_ui-0007-21283": [
+        0.0,
+        12.0
+      ],
+      "test_hard-screenshot_ui-0008-21290": [
+        0.0,
+        12.0
+      ],
+      "test_hard-screenshot_ui-0009-21297": [
+        0.0,
+        12.0
+      ],
+      "test_hard-multi_frame-0000-31234": [
+        0.0,
+        12.0
+      ],
+      "test_hard-multi_frame-0001-31241": [
+        0.0,
+        12.0
+      ],
+      "test_hard-multi_frame-0002-31248": [
+        0.0,
+        12.0
+      ],
+      "test_hard-multi_frame-0003-31255": [
+        0.0,
+        12.0
+      ],
+      "test_hard-multi_frame-0004-31262": [
+        0.0,
+        12.0
+      ],
+      "test_hard-multi_frame-0005-31269": [
+        0.0,
+        12.0
+      ],
+      "test_hard-multi_frame-0006-31276": [
+        0.0,
+        12.0
+      ],
+      "test_hard-multi_frame-0007-31283": [
+        0.0,
+        12.0
+      ],
+      "test_hard-multi_frame-0008-31290": [
+        0.0,
+        12.0
+      ],
+      "test_hard-multi_frame-0009-31297": [
+        0.0,
+        12.0
+      ]
+    },
+    "tool_trace_rate": {
+      "test_hard-chart_agg-0000-1234": [
+        0.0,
+        12.0
+      ],
+      "test_hard-chart_agg-0001-1241": [
+        0.0,
+        12.0
+      ],
+      "test_hard-chart_agg-0002-1248": [
+        0.0,
+        12.0
+      ],
+      "test_hard-chart_agg-0003-1255": [
+        0.0,
+        12.0
+      ],
+      "test_hard-chart_agg-0004-1262": [
+        0.0,
+        12.0
+      ],
+      "test_hard-chart_agg-0005-1269": [
+        0.0,
+        12.0
+      ],
+      "test_hard-chart_agg-0006-1276": [
+        0.0,
+        12.0
+      ],
+      "test_hard-chart_agg-0007-1283": [
+        0.0,
+        12.0
+      ],
+      "test_hard-chart_agg-0008-1290": [
+        0.0,
+        12.0
+      ],
+      "test_hard-chart_agg-0009-1297": [
+        0.0,
+        12.0
+      ],
+      "test_hard-doc_table-0000-11234": [
+        0.0,
+        12.0
+      ],
+      "test_hard-doc_table-0001-11241": [
+        0.0,
+        12.0
+      ],
+      "test_hard-doc_table-0002-11248": [
+        0.0,
+        12.0
+      ],
+      "test_hard-doc_table-0003-11255": [
+        0.0,
+        12.0
+      ],
+      "test_hard-doc_table-0004-11262": [
+        0.0,
+        12.0
+      ],
+      "test_hard-doc_table-0005-11269": [
+        0.0,
+        12.0
+      ],
+      "test_hard-doc_table-0006-11276": [
+        0.0,
+        12.0
+      ],
+      "test_hard-doc_table-0007-11283": [
+        0.0,
+        12.0
+      ],
+      "test_hard-doc_table-0008-11290": [
+        0.0,
+        12.0
+      ],
+      "test_hard-doc_table-0009-11297": [
+        0.0,
+        12.0
+      ],
+      "test_hard-screenshot_ui-0000-21234": [
+        12.0,
+        12.0
+      ],
+      "test_hard-screenshot_ui-0001-21241": [
+        12.0,
+        12.0
+      ],
+      "test_hard-screenshot_ui-0002-21248": [
+        12.0,
+        12.0
+      ],
+      "test_hard-screenshot_ui-0003-21255": [
+        12.0,
+        12.0
+      ],
+      "test_hard-screenshot_ui-0004-21262": [
+        12.0,
+        12.0
+      ],
+      "test_hard-screenshot_ui-0005-21269": [
+        12.0,
+        12.0
+      ],
+      "test_hard-screenshot_ui-0006-21276": [
+        12.0,
+        12.0
+      ],
+      "test_hard-screenshot_ui-0007-21283": [
+        12.0,
+        12.0
+      ],
+      "test_hard-screenshot_ui-0008-21290": [
+        12.0,
+        12.0
+      ],
+      "test_hard-screenshot_ui-0009-21297": [
+        12.0,
+        12.0
+      ],
+      "test_hard-multi_frame-0000-31234": [
+        0.0,
+        12.0
+      ],
+      "test_hard-multi_frame-0001-31241": [
+        0.0,
+        12.0
+      ],
+      "test_hard-multi_frame-0002-31248": [
+        0.0,
+        12.0
+      ],
+      "test_hard-multi_frame-0003-31255": [
+        0.0,
+        12.0
+      ],
+      "test_hard-multi_frame-0004-31262": [
+        0.0,
+        12.0
+      ],
+      "test_hard-multi_frame-0005-31269": [
+        0.0,
+        12.0
+      ],
+      "test_hard-multi_frame-0006-31276": [
+        0.0,
+        12.0
+      ],
+      "test_hard-multi_frame-0007-31283": [
+        0.0,
+        12.0
+      ],
+      "test_hard-multi_frame-0008-31290": [
+        0.0,
+        12.0
+      ],
+      "test_hard-multi_frame-0009-31297": [
+        0.0,
+        12.0
+      ]
+    },
+    "format_rate": {
+      "test_hard-chart_agg-0000-1234": [
+        12.0,
+        12.0
+      ],
+      "test_hard-chart_agg-0001-1241": [
+        12.0,
+        12.0
+      ],
+      "test_hard-chart_agg-0002-1248": [
+        11.0,
+        12.0
+      ],
+      "test_hard-chart_agg-0003-1255": [
+        12.0,
+        12.0
+      ],
+      "test_hard-chart_agg-0004-1262": [
+        12.0,
+        12.0
+      ],
+      "test_hard-chart_agg-0005-1269": [
+        12.0,
+        12.0
+      ],
+      "test_hard-chart_agg-0006-1276": [
+        12.0,
+        12.0
+      ],
+      "test_hard-chart_agg-0007-1283": [
+        12.0,
+        12.0
+      ],
+      "test_hard-chart_agg-0008-1290": [
+        12.0,
+        12.0
+      ],
+      "test_hard-chart_agg-0009-1297": [
+        12.0,
+        12.0
+      ],
+      "test_hard-doc_table-0000-11234": [
+        12.0,
+        12.0
+      ],
+      "test_hard-doc_table-0001-11241": [
+        12.0,
+        12.0
+      ],
+      "test_hard-doc_table-0002-11248": [
+        12.0,
+        12.0
+      ],
+      "test_hard-doc_table-0003-11255": [
+        12.0,
+        12.0
+      ],
+      "test_hard-doc_table-0004-11262": [
+        12.0,
+        12.0
+      ],
+      "test_hard-doc_table-0005-11269": [
+        12.0,
+        12.0
+      ],
+      "test_hard-doc_table-0006-11276": [
+        12.0,
+        12.0
+      ],
+      "test_hard-doc_table-0007-11283": [
+        12.0,
+        12.0
+      ],
+      "test_hard-doc_table-0008-11290": [
+        12.0,
+        12.0
+      ],
+      "test_hard-doc_table-0009-11297": [
+        12.0,
+        12.0
+      ],
+      "test_hard-screenshot_ui-0000-21234": [
+        12.0,
+        12.0
+      ],
+      "test_hard-screenshot_ui-0001-21241": [
+        12.0,
+        12.0
+      ],
+      "test_hard-screenshot_ui-0002-21248": [
+        12.0,
+        12.0
+      ],
+      "test_hard-screenshot_ui-0003-21255": [
+        12.0,
+        12.0
+      ],
+      "test_hard-screenshot_ui-0004-21262": [
+        12.0,
+        12.0
+      ],
+      "test_hard-screenshot_ui-0005-21269": [
+        12.0,
+        12.0
+      ],
+      "test_hard-screenshot_ui-0006-21276": [
+        12.0,
+        12.0
+      ],
+      "test_hard-screenshot_ui-0007-21283": [
+        12.0,
+        12.0
+      ],
+      "test_hard-screenshot_ui-0008-21290": [
+        12.0,
+        12.0
+      ],
+      "test_hard-screenshot_ui-0009-21297": [
+        12.0,
+        12.0
+      ],
+      "test_hard-multi_frame-0000-31234": [
+        12.0,
+        12.0
+      ],
+      "test_hard-multi_frame-0001-31241": [
+        12.0,
+        12.0
+      ],
+      "test_hard-multi_frame-0002-31248": [
+        12.0,
+        12.0
+      ],
+      "test_hard-multi_frame-0003-31255": [
+        12.0,
+        12.0
+      ],
+      "test_hard-multi_frame-0004-31262": [
+        12.0,
+        12.0
+      ],
+      "test_hard-multi_frame-0005-31269": [
+        12.0,
+        12.0
+      ],
+      "test_hard-multi_frame-0006-31276": [
+        12.0,
+        12.0
+      ],
+      "test_hard-multi_frame-0007-31283": [
+        12.0,
+        12.0
+      ],
+      "test_hard-multi_frame-0008-31290": [
+        12.0,
+        12.0
+      ],
+      "test_hard-multi_frame-0009-31297": [
+        12.0,
+        12.0
+      ]
+    },
+    "perception_recall": {
+      "test_hard-chart_agg-0000-1234": [
+        10.2852,
+        12.0
+      ],
+      "test_hard-chart_agg-0001-1241": [
+        12.0,
+        12.0
+      ],
+      "test_hard-chart_agg-0002-1248": [
+        12.0,
+        12.0
+      ],
+      "test_hard-chart_agg-0003-1255": [
+        12.0,
+        12.0
+      ],
+      "test_hard-chart_agg-0004-1262": [
+        12.0,
+        12.0
+      ],
+      "test_hard-chart_agg-0005-1269": [
+        12.0,
+        12.0
+      ],
+      "test_hard-chart_agg-0006-1276": [
+        12.0,
+        12.0
+      ],
+      "test_hard-chart_agg-0007-1283": [
+        12.0,
+        12.0
+      ],
+      "test_hard-chart_agg-0008-1290": [
+        10.2852,
+        12.0
+      ],
+      "test_hard-chart_agg-0009-1297": [
+        12.0,
+        12.0
+      ],
+      "test_hard-doc_table-0000-11234": [
+        12.0,
+        12.0
+      ],
+      "test_hard-doc_table-0001-11241": [
+        12.0,
+        12.0
+      ],
+      "test_hard-doc_table-0002-11248": [
+        12.0,
+        12.0
+      ],
+      "test_hard-doc_table-0003-11255": [
+        10.5,
+        12.0
+      ],
+      "test_hard-doc_table-0004-11262": [
+        12.0,
+        12.0
+      ],
+      "test_hard-doc_table-0005-11269": [
+        12.0,
+        12.0
+      ],
+      "test_hard-doc_table-0006-11276": [
+        12.0,
+        12.0
+      ],
+      "test_hard-doc_table-0007-11283": [
+        12.0,
+        12.0
+      ],
+      "test_hard-doc_table-0008-11290": [
+        12.0,
+        12.0
+      ],
+      "test_hard-doc_table-0009-11297": [
+        11.6,
+        12.0
+      ],
+      "test_hard-screenshot_ui-0000-21234": [
+        6.0,
+        12.0
+      ],
+      "test_hard-screenshot_ui-0001-21241": [
+        6.0,
+        12.0
+      ],
+      "test_hard-screenshot_ui-0002-21248": [
+        6.0,
+        12.0
+      ],
+      "test_hard-screenshot_ui-0003-21255": [
+        6.0,
+        12.0
+      ],
+      "test_hard-screenshot_ui-0004-21262": [
+        6.0,
+        12.0
+      ],
+      "test_hard-screenshot_ui-0005-21269": [
+        6.0,
+        12.0
+      ],
+      "test_hard-screenshot_ui-0006-21276": [
+        6.0,
+        12.0
+      ],
+      "test_hard-screenshot_ui-0007-21283": [
+        6.0,
+        12.0
+      ],
+      "test_hard-screenshot_ui-0008-21290": [
+        6.0,
+        12.0
+      ],
+      "test_hard-screenshot_ui-0009-21297": [
+        6.0,
+        12.0
+      ],
+      "test_hard-multi_frame-0000-31234": [
+        7.75,
+        12.0
+      ],
+      "test_hard-multi_frame-0001-31241": [
+        7.25,
+        12.0
+      ],
+      "test_hard-multi_frame-0002-31248": [
+        11.0,
+        12.0
+      ],
+      "test_hard-multi_frame-0003-31255": [
+        9.25,
+        12.0
+      ],
+      "test_hard-multi_frame-0004-31262": [
+        10.0,
+        12.0
+      ],
+      "test_hard-multi_frame-0005-31269": [
+        9.25,
+        12.0
+      ],
+      "test_hard-multi_frame-0006-31276": [
+        7.75,
+        12.0
+      ],
+      "test_hard-multi_frame-0007-31283": [
+        7.5,
+        12.0
+      ],
+      "test_hard-multi_frame-0008-31290": [
+        9.5,
+        12.0
+      ],
+      "test_hard-multi_frame-0009-31297": [
+        7.25,
+        12.0
+      ]
+    },
+    "tool_call_schema_validity": {
+      "test_hard-chart_agg-0000-1234": [
+        12.0,
+        12.0
+      ],
+      "test_hard-chart_agg-0001-1241": [
+        10.0,
+        12.0
+      ],
+      "test_hard-chart_agg-0002-1248": [
+        8.0,
+        14.0
+      ],
+      "test_hard-chart_agg-0003-1255": [
+        11.0,
+        12.0
+      ],
+      "test_hard-chart_agg-0004-1262": [
+        11.0,
+        12.0
+      ],
+      "test_hard-chart_agg-0005-1269": [
+        12.0,
+        12.0
+      ],
+      "test_hard-chart_agg-0006-1276": [
+        10.0,
+        11.0
+      ],
+      "test_hard-chart_agg-0007-1283": [
+        11.0,
+        12.0
+      ],
+      "test_hard-chart_agg-0008-1290": [
+        10.0,
+        12.0
+      ],
+      "test_hard-chart_agg-0009-1297": [
+        11.0,
+        12.0
+      ],
+      "test_hard-doc_table-0000-11234": [
+        10.0,
+        12.0
+      ],
+      "test_hard-doc_table-0001-11241": [
+        11.0,
+        12.0
+      ],
+      "test_hard-doc_table-0002-11248": [
+        10.0,
+        12.0
+      ],
+      "test_hard-doc_table-0003-11255": [
+        9.0,
+        11.0
+      ],
+      "test_hard-doc_table-0004-11262": [
+        8.0,
+        12.0
+      ],
+      "test_hard-doc_table-0005-11269": [
+        9.0,
+        12.0
+      ],
+      "test_hard-doc_table-0006-11276": [
+        6.0,
+        12.0
+      ],
+      "test_hard-doc_table-0007-11283": [
+        11.0,
+        11.0
+      ],
+      "test_hard-doc_table-0008-11290": [
+        10.0,
+        12.0
+      ],
+      "test_hard-doc_table-0009-11297": [
+        11.0,
+        11.0
+      ],
+      "test_hard-screenshot_ui-0000-21234": [
+        36.0,
+        36.0
+      ],
+      "test_hard-screenshot_ui-0001-21241": [
+        36.0,
+        36.0
+      ],
+      "test_hard-screenshot_ui-0002-21248": [
+        36.0,
+        36.0
+      ],
+      "test_hard-screenshot_ui-0003-21255": [
+        36.0,
+        36.0
+      ],
+      "test_hard-screenshot_ui-0004-21262": [
+        36.0,
+        36.0
+      ],
+      "test_hard-screenshot_ui-0005-21269": [
+        36.0,
+        36.0
+      ],
+      "test_hard-screenshot_ui-0006-21276": [
+        36.0,
+        36.0
+      ],
+      "test_hard-screenshot_ui-0007-21283": [
+        36.0,
+        36.0
+      ],
+      "test_hard-screenshot_ui-0008-21290": [
+        36.0,
+        36.0
+      ],
+      "test_hard-screenshot_ui-0009-21297": [
+        36.0,
+        36.0
+      ],
+      "test_hard-multi_frame-0000-31234": [
+        12.0,
+        12.0
+      ],
+      "test_hard-multi_frame-0001-31241": [
+        12.0,
+        12.0
+      ],
+      "test_hard-multi_frame-0002-31248": [
+        12.0,
+        12.0
+      ],
+      "test_hard-multi_frame-0003-31255": [
+        12.0,
+        12.0
+      ],
+      "test_hard-multi_frame-0004-31262": [
+        12.0,
+        12.0
+      ],
+      "test_hard-multi_frame-0005-31269": [
+        12.0,
+        12.0
+      ],
+      "test_hard-multi_frame-0006-31276": [
+        12.0,
+        12.0
+      ],
+      "test_hard-multi_frame-0007-31283": [
+        12.0,
+        12.0
+      ],
+      "test_hard-multi_frame-0008-31290": [
+        12.0,
+        12.0
+      ],
+      "test_hard-multi_frame-0009-31297": [
+        12.0,
+        12.0
+      ]
+    },
+    "pass@k": {
+      "test_hard-chart_agg-0000-1234": [
+        0.0,
+        3.0
+      ],
+      "test_hard-chart_agg-0001-1241": [
+        0.0,
+        3.0
+      ],
+      "test_hard-chart_agg-0002-1248": [
+        0.0,
+        3.0
+      ],
+      "test_hard-chart_agg-0003-1255": [
+        1.0,
+        3.0
+      ],
+      "test_hard-chart_agg-0004-1262": [
+        0.0,
+        3.0
+      ],
+      "test_hard-chart_agg-0005-1269": [
+        0.0,
+        3.0
+      ],
+      "test_hard-chart_agg-0006-1276": [
+        0.0,
+        3.0
+      ],
+      "test_hard-chart_agg-0007-1283": [
+        0.0,
+        3.0
+      ],
+      "test_hard-chart_agg-0008-1290": [
+        0.0,
+        3.0
+      ],
+      "test_hard-chart_agg-0009-1297": [
+        0.0,
+        3.0
+      ],
+      "test_hard-doc_table-0000-11234": [
+        0.0,
+        3.0
+      ],
+      "test_hard-doc_table-0001-11241": [
+        0.0,
+        3.0
+      ],
+      "test_hard-doc_table-0002-11248": [
+        0.0,
+        3.0
+      ],
+      "test_hard-doc_table-0003-11255": [
+        0.0,
+        3.0
+      ],
+      "test_hard-doc_table-0004-11262": [
+        0.0,
+        3.0
+      ],
+      "test_hard-doc_table-0005-11269": [
+        1.0,
+        3.0
+      ],
+      "test_hard-doc_table-0006-11276": [
+        1.0,
+        3.0
+      ],
+      "test_hard-doc_table-0007-11283": [
+        0.0,
+        3.0
+      ],
+      "test_hard-doc_table-0008-11290": [
+        0.0,
+        3.0
+      ],
+      "test_hard-doc_table-0009-11297": [
+        0.0,
+        3.0
+      ],
+      "test_hard-screenshot_ui-0000-21234": [
+        0.0,
+        3.0
+      ],
+      "test_hard-screenshot_ui-0001-21241": [
+        0.0,
+        3.0
+      ],
+      "test_hard-screenshot_ui-0002-21248": [
+        0.0,
+        3.0
+      ],
+      "test_hard-screenshot_ui-0003-21255": [
+        0.0,
+        3.0
+      ],
+      "test_hard-screenshot_ui-0004-21262": [
+        0.0,
+        3.0
+      ],
+      "test_hard-screenshot_ui-0005-21269": [
+        0.0,
+        3.0
+      ],
+      "test_hard-screenshot_ui-0006-21276": [
+        0.0,
+        3.0
+      ],
+      "test_hard-screenshot_ui-0007-21283": [
+        0.0,
+        3.0
+      ],
+      "test_hard-screenshot_ui-0008-21290": [
+        0.0,
+        3.0
+      ],
+      "test_hard-screenshot_ui-0009-21297": [
+        0.0,
+        3.0
+      ],
+      "test_hard-multi_frame-0000-31234": [
+        0.0,
+        3.0
+      ],
+      "test_hard-multi_frame-0001-31241": [
+        0.0,
+        3.0
+      ],
+      "test_hard-multi_frame-0002-31248": [
+        0.0,
+        3.0
+      ],
+      "test_hard-multi_frame-0003-31255": [
+        1.0,
+        3.0
+      ],
+      "test_hard-multi_frame-0004-31262": [
+        0.0,
+        3.0
+      ],
+      "test_hard-multi_frame-0005-31269": [
+        2.0,
+        3.0
+      ],
+      "test_hard-multi_frame-0006-31276": [
+        0.0,
+        3.0
+      ],
+      "test_hard-multi_frame-0007-31283": [
+        0.0,
+        3.0
+      ],
+      "test_hard-multi_frame-0008-31290": [
+        0.0,
+        3.0
+      ],
+      "test_hard-multi_frame-0009-31297": [
+        1.0,
+        3.0
+      ]
+    }
+  },
+  "mean_turns": 2.5063,
+  "mean_reward": 0.3644,
   "per_family": {
     "chart_agg": {
-      "n_items": 1,
-      "n_rollouts": 4,
-      "pass@1": 0.0,
+      "n_items": 10,
+      "n_rollouts": 120,
+      "mean_turns": 2.025,
+      "rates": {
+        "pass@1": {
+          "num": 1.0,
+          "den": 120.0,
+          "rate": 0.0083,
+          "ci95": [
+            0.0,
+            0.025
+          ]
+        },
+        "task_completion_rate": {
+          "num": 0.0,
+          "den": 120.0,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "tool_trace_rate": {
+          "num": 0.0,
+          "den": 120.0,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "format_rate": {
+          "num": 119.0,
+          "den": 120.0,
+          "rate": 0.9917,
+          "ci95": [
+            0.975,
+            1.0
+          ]
+        },
+        "perception_recall": {
+          "num": 116.5704,
+          "den": 120.0,
+          "rate": 0.9714,
+          "ci95": [
+            0.9285,
+            1.0
+          ]
+        },
+        "tool_call_schema_validity": {
+          "num": 106.0,
+          "den": 121.0,
+          "rate": 0.876,
+          "ci95": [
+            0.7903,
+            0.9417
+          ]
+        },
+        "pass@k": {
+          "num": 1.0,
+          "den": 30.0,
+          "rate": 0.0333,
+          "ci95": [
+            0.0,
+            0.1
+          ]
+        }
+      },
+      "pass@1": 0.0083,
       "task_completion_rate": 0.0,
-      "tool_call_schema_validity": 0.0,
-      "mean_turns": 1.25,
-      "perception_recall": 0.1786
+      "tool_trace_rate": 0.0,
+      "format_rate": 0.9917,
+      "perception_recall": 0.9714,
+      "tool_call_schema_validity": 0.876,
+      "pass@k": 0.0333
     },
     "doc_table": {
-      "n_items": 1,
-      "n_rollouts": 4,
-      "pass@1": 0.0,
+      "n_items": 10,
+      "n_rollouts": 120,
+      "mean_turns": 2.0,
+      "rates": {
+        "pass@1": {
+          "num": 2.0,
+          "den": 120.0,
+          "rate": 0.0167,
+          "ci95": [
+            0.0,
+            0.0417
+          ]
+        },
+        "task_completion_rate": {
+          "num": 0.0,
+          "den": 120.0,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "tool_trace_rate": {
+          "num": 0.0,
+          "den": 120.0,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "format_rate": {
+          "num": 120.0,
+          "den": 120.0,
+          "rate": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ]
+        },
+        "perception_recall": {
+          "num": 118.1,
+          "den": 120.0,
+          "rate": 0.9842,
+          "ci95": [
+            0.9592,
+            1.0
+          ]
+        },
+        "tool_call_schema_validity": {
+          "num": 95.0,
+          "den": 117.0,
+          "rate": 0.812,
+          "ci95": [
+            0.7203,
+            0.8957
+          ]
+        },
+        "pass@k": {
+          "num": 2.0,
+          "den": 30.0,
+          "rate": 0.0667,
+          "ci95": [
+            0.0,
+            0.1667
+          ]
+        }
+      },
+      "pass@1": 0.0167,
       "task_completion_rate": 0.0,
-      "tool_call_schema_validity": 0.25,
-      "mean_turns": 2.25,
-      "perception_recall": 0.4167
+      "tool_trace_rate": 0.0,
+      "format_rate": 1.0,
+      "perception_recall": 0.9842,
+      "tool_call_schema_validity": 0.812,
+      "pass@k": 0.0667
     },
     "screenshot_ui": {
-      "n_items": 1,
-      "n_rollouts": 4,
+      "n_items": 10,
+      "n_rollouts": 120,
+      "mean_turns": 4.0,
+      "rates": {
+        "pass@1": {
+          "num": 0.0,
+          "den": 120.0,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "task_completion_rate": {
+          "num": 0.0,
+          "den": 120.0,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "tool_trace_rate": {
+          "num": 120.0,
+          "den": 120.0,
+          "rate": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ]
+        },
+        "format_rate": {
+          "num": 120.0,
+          "den": 120.0,
+          "rate": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ]
+        },
+        "perception_recall": {
+          "num": 60.0,
+          "den": 120.0,
+          "rate": 0.5,
+          "ci95": [
+            0.5,
+            0.5
+          ]
+        },
+        "tool_call_schema_validity": {
+          "num": 360.0,
+          "den": 360.0,
+          "rate": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ]
+        },
+        "pass@k": {
+          "num": 0.0,
+          "den": 30.0,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        }
+      },
       "pass@1": 0.0,
       "task_completion_rate": 0.0,
-      "tool_call_schema_validity": 0.0,
-      "mean_turns": 3.25,
-      "perception_recall": 0.0
+      "tool_trace_rate": 1.0,
+      "format_rate": 1.0,
+      "perception_recall": 0.5,
+      "tool_call_schema_validity": 1.0,
+      "pass@k": 0.0
     },
     "multi_frame": {
-      "n_items": 1,
-      "n_rollouts": 4,
-      "pass@1": 0.0,
+      "n_items": 10,
+      "n_rollouts": 120,
+      "mean_turns": 2.0,
+      "rates": {
+        "pass@1": {
+          "num": 5.0,
+          "den": 120.0,
+          "rate": 0.0417,
+          "ci95": [
+            0.0,
+            0.1
+          ]
+        },
+        "task_completion_rate": {
+          "num": 0.0,
+          "den": 120.0,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "tool_trace_rate": {
+          "num": 0.0,
+          "den": 120.0,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "format_rate": {
+          "num": 120.0,
+          "den": 120.0,
+          "rate": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ]
+        },
+        "perception_recall": {
+          "num": 86.5,
+          "den": 120.0,
+          "rate": 0.7208,
+          "ci95": [
+            0.6562,
+            0.7875
+          ]
+        },
+        "tool_call_schema_validity": {
+          "num": 120.0,
+          "den": 120.0,
+          "rate": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ]
+        },
+        "pass@k": {
+          "num": 4.0,
+          "den": 30.0,
+          "rate": 0.1333,
+          "ci95": [
+            0.0,
+            0.3
+          ]
+        }
+      },
+      "pass@1": 0.0417,
       "task_completion_rate": 0.0,
-      "tool_call_schema_validity": 0.25,
-      "mean_turns": 3.75,
-      "perception_recall": 0.5625
+      "tool_trace_rate": 0.0,
+      "format_rate": 1.0,
+      "perception_recall": 0.7208,
+      "tool_call_schema_validity": 1.0,
+      "pass@k": 0.1333
     }
   },
   "environment": {
-    "device": "mps",
-    "model_tier": "tiny",
-    "model_id": "HuggingFaceTB/SmolVLM-256M-Instruct",
-    "dtype": "float32",
-    "backend": "hf",
-    "rollout_backend_requested": "hf",
-    "commit_sha": "92d1644",
-    "model_params": 262254144,
-    "load_seconds": 12.88,
-    "eval_wall_clock_sec": 470.87,
-    "eval_wall_clock_hours": 0.1308,
-    "timestamp": 1793975621
+    "device": "cuda",
+    "model_tier": "small",
+    "model_id": "Qwen/Qwen2-VL-2B-Instruct",
+    "dtype": "bfloat16",
+    "backend": "vllm",
+    "rollout_backend_requested": "vllm",
+    "commit_sha": "9a4712e",
+    "model_params": 2245915136,
+    "load_seconds": 9.71,
+    "eval_wall_clock_sec": 57.71,
+    "eval_wall_clock_hours": 0.016,
+    "timestamp": 1798077614
   }
 }

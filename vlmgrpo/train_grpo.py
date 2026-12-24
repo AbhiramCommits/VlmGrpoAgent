@@ -81,6 +81,12 @@ def collate_grpo(processor: Any, device: str, cfg: RunConfig, records: list[dict
     return batch
 
 
+def spread(items: list[Any], n: int) -> list[Any]:
+    """``n`` items taken evenly from the list. The files are sorted by family, so the first ``n`` miss some."""
+    n = min(n or 0, len(items))
+    return [items[i * len(items) // n] for i in range(n)]
+
+
 class FrozenAdapter:
     """The starting policy, as a second frozen adapter on the model being trained.
 
@@ -252,7 +258,7 @@ def train(cfg: RunConfig, sft_checkpoint: str | Path | None = None, max_steps: i
     val_items = [TaskItem.from_dict(r) for r in read_jsonl(Path(cfg.data_dir) / "val.jsonl")]
     if not train_items:
         raise FileNotFoundError("data/train.jsonl missing; run `make data`")
-    val_items = val_items[: cfg.grpo.val_items] if cfg.grpo.val_items else []
+    val_items = spread(val_items, cfg.grpo.val_items)
 
     params = [p for p in model.parameters() if p.requires_grad]
     optimizer = torch.optim.AdamW(params, lr=cfg.grpo.lr, weight_decay=0.0)

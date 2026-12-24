@@ -1,0 +1,15 @@
+{
+  "collate_matches_processor": true,
+  "max_logit_gap": 0.0,
+  "replies_changed_by_adapter": 16,
+  "items": 16,
+  "mean_logprob_of_vllm_base_replies": {
+    "adapter_on": -3.2962,
+    "adapter_off": -0.5554
+  },
+  "mean_logprob_of_vllm_adapter_replies": {
+    "adapter_on": -0.2582,
+    "adapter_off": -1.4681
+  },
+  "passed": true
+}

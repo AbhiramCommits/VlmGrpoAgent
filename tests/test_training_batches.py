@@ -204,3 +204,10 @@ def test_sync_keeps_only_the_current_adapter(tmp_path, monkeypatch):
     assert [p.name for p in Path(generator.directory.name).iterdir()] == ["3"]
     assert generator.lora.number == 3
     assert (Path(generator.lora.path) / "adapter_config.json").exists()
+
+
+def test_validation_sample_covers_every_family():
+    families = [name for name in "abcd" for _ in range(10)]
+    assert {f: train_grpo.spread(families, 16).count(f) for f in "abcd"} == {"a": 4, "b": 4, "c": 4, "d": 4}
+    assert train_grpo.spread(families, 0) == []
+    assert train_grpo.spread(families[:3], 16) == families[:3]

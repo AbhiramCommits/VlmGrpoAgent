@@ -1,70 +1,1603 @@
 {
   "checkpoint": "sft",
-  "checkpoint_path": "runs/tiny-main/sft",
+  "checkpoint_path": "runs/small-main/sft",
   "split": "test",
   "k": 4,
-  "n_items": 4,
-  "n_rollouts": 16,
-  "pass@1": 0.0,
-  "pass@k": 0.0,
-  "task_completion_rate": 0.0,
-  "tool_call_schema_validity": 0.5,
-  "tool_call_schema_validity_rollout_mean": 0.3125,
-  "mean_turns": 3.0625,
-  "perception_recall": 0.2469,
-  "tool_trace_rate": 0.3125,
-  "format_rate": 0.25,
-  "mean_reward": 0.1688,
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "n_items": 40,
+  "n_rollouts": 480,
+  "pass@1": 0.7417,
+  "task_completion_rate": 0.7417,
+  "tool_trace_rate": 1.0,
+  "format_rate": 1.0,
+  "perception_recall": 0.7889,
+  "tool_call_schema_validity": 1.0,
+  "pass@k": 0.825,
+  "rates": {
+    "pass@1": {
+      "num": 356.0,
+      "den": 480.0,
+      "rate": 0.7417,
+      "ci95": [
+        0.6146,
+        0.8562
+      ]
+    },
+    "task_completion_rate": {
+      "num": 356.0,
+      "den": 480.0,
+      "rate": 0.7417,
+      "ci95": [
+        0.6146,
+        0.8562
+      ]
+    },
+    "tool_trace_rate": {
+      "num": 480.0,
+      "den": 480.0,
+      "rate": 1.0,
+      "ci95": [
+        1.0,
+        1.0
+      ]
+    },
+    "format_rate": {
+      "num": 480.0,
+      "den": 480.0,
+      "rate": 1.0,
+      "ci95": [
+        1.0,
+        1.0
+      ]
+    },
+    "perception_recall": {
+      "num": 378.6683,
+      "den": 480.0,
+      "rate": 0.7889,
+      "ci95": [
+        0.7188,
+        0.8576
+      ]
+    },
+    "tool_call_schema_validity": {
+      "num": 720.0,
+      "den": 720.0,
+      "rate": 1.0,
+      "ci95": [
+        1.0,
+        1.0
+      ]
+    },
+    "pass@k": {
+      "num": 99.0,
+      "den": 120.0,
+      "rate": 0.825,
+      "ci95": [
+        0.7167,
+        0.9167
+      ]
+    }
+  },
+  "greedy": {
+    "pass@1": {
+      "num": 30.0,
+      "den": 40.0,
+      "rate": 0.75,
+      "ci95": [
+        0.625,
+        0.875
+      ]
+    },
+    "task_completion_rate": {
+      "num": 30.0,
+      "den": 40.0,
+      "rate": 0.75,
+      "ci95": [
+        0.625,
+        0.875
+      ]
+    },
+    "tool_trace_rate": {
+      "num": 40.0,
+      "den": 40.0,
+      "rate": 1.0,
+      "ci95": [
+        1.0,
+        1.0
+      ]
+    },
+    "format_rate": {
+      "num": 40.0,
+      "den": 40.0,
+      "rate": 1.0,
+      "ci95": [
+        1.0,
+        1.0
+      ]
+    },
+    "perception_recall": {
+      "num": 32.3335,
+      "den": 40.0,
+      "rate": 0.8083,
+      "ci95": [
+        0.7333,
+        0.8792
+      ]
+    },
+    "tool_call_schema_validity": {
+      "num": 60.0,
+      "den": 60.0,
+      "rate": 1.0,
+      "ci95": [
+        1.0,
+        1.0
+      ]
+    }
+  },
+  "counts_per_task": {
+    "pass@1": {
+      "test-chart_agg-0000-1234": [
+        12.0,
+        12.0
+      ],
+      "test-chart_agg-0001-1241": [
+        12.0,
+        12.0
+      ],
+      "test-chart_agg-0002-1248": [
+        12.0,
+        12.0
+      ],
+      "test-chart_agg-0003-1255": [
+        12.0,
+        12.0
+      ],
+      "test-chart_agg-0004-1262": [
+        12.0,
+        12.0
+      ],
+      "test-chart_agg-0005-1269": [
+        12.0,
+        12.0
+      ],
+      "test-chart_agg-0006-1276": [
+        12.0,
+        12.0
+      ],
+      "test-chart_agg-0007-1283": [
+        12.0,
+        12.0
+      ],
+      "test-chart_agg-0008-1290": [
+        12.0,
+        12.0
+      ],
+      "test-chart_agg-0009-1297": [
+        12.0,
+        12.0
+      ],
+      "test-doc_table-0000-11234": [
+        12.0,
+        12.0
+      ],
+      "test-doc_table-0001-11241": [
+        12.0,
+        12.0
+      ],
+      "test-doc_table-0002-11248": [
+        12.0,
+        12.0
+      ],
+      "test-doc_table-0003-11255": [
+        12.0,
+        12.0
+      ],
+      "test-doc_table-0004-11262": [
+        12.0,
+        12.0
+      ],
+      "test-doc_table-0005-11269": [
+        12.0,
+        12.0
+      ],
+      "test-doc_table-0006-11276": [
+        12.0,
+        12.0
+      ],
+      "test-doc_table-0007-11283": [
+        12.0,
+        12.0
+      ],
+      "test-doc_table-0008-11290": [
+        12.0,
+        12.0
+      ],
+      "test-doc_table-0009-11297": [
+        12.0,
+        12.0
+      ],
+      "test-screenshot_ui-0000-21234": [
+        12.0,
+        12.0
+      ],
+      "test-screenshot_ui-0001-21241": [
+        12.0,
+        12.0
+      ],
+      "test-screenshot_ui-0002-21248": [
+        12.0,
+        12.0
+      ],
+      "test-screenshot_ui-0003-21255": [
+        12.0,
+        12.0
+      ],
+      "test-screenshot_ui-0004-21262": [
+        12.0,
+        12.0
+      ],
+      "test-screenshot_ui-0005-21269": [
+        12.0,
+        12.0
+      ],
+      "test-screenshot_ui-0006-21276": [
+        3.0,
+        12.0
+      ],
+      "test-screenshot_ui-0007-21283": [
+        12.0,
+        12.0
+      ],
+      "test-screenshot_ui-0008-21290": [
+        7.0,
+        12.0
+      ],
+      "test-screenshot_ui-0009-21297": [
+        12.0,
+        12.0
+      ],
+      "test-multi_frame-0000-31234": [
+        1.0,
+        12.0
+      ],
+      "test-multi_frame-0001-31241": [
+        2.0,
+        12.0
+      ],
+      "test-multi_frame-0002-31248": [
+        0.0,
+        12.0
+      ],
+      "test-multi_frame-0003-31255": [
+        1.0,
+        12.0
+      ],
+      "test-multi_frame-0004-31262": [
+        0.0,
+        12.0
+      ],
+      "test-multi_frame-0005-31269": [
+        1.0,
+        12.0
+      ],
+      "test-multi_frame-0006-31276": [
+        0.0,
+        12.0
+      ],
+      "test-multi_frame-0007-31283": [
+        2.0,
+        12.0
+      ],
+      "test-multi_frame-0008-31290": [
+        0.0,
+        12.0
+      ],
+      "test-multi_frame-0009-31297": [
+        3.0,
+        12.0
+      ]
+    },
+    "task_completion_rate": {
+      "test-chart_agg-0000-1234": [
+        12.0,
+        12.0
+      ],
+      "test-chart_agg-0001-1241": [
+        12.0,
+        12.0
+      ],
+      "test-chart_agg-0002-1248": [
+        12.0,
+        12.0
+      ],
+      "test-chart_agg-0003-1255": [
+        12.0,
+        12.0
+      ],
+      "test-chart_agg-0004-1262": [
+        12.0,
+        12.0
+      ],
+      "test-chart_agg-0005-1269": [
+        12.0,
+        12.0
+      ],
+      "test-chart_agg-0006-1276": [
+        12.0,
+        12.0
+      ],
+      "test-chart_agg-0007-1283": [
+        12.0,
+        12.0
+      ],
+      "test-chart_agg-0008-1290": [
+        12.0,
+        12.0
+      ],
+      "test-chart_agg-0009-1297": [
+        12.0,
+        12.0
+      ],
+      "test-doc_table-0000-11234": [
+        12.0,
+        12.0
+      ],
+      "test-doc_table-0001-11241": [
+        12.0,
+        12.0
+      ],
+      "test-doc_table-0002-11248": [
+        12.0,
+        12.0
+      ],
+      "test-doc_table-0003-11255": [
+        12.0,
+        12.0
+      ],
+      "test-doc_table-0004-11262": [
+        12.0,
+        12.0
+      ],
+      "test-doc_table-0005-11269": [
+        12.0,
+        12.0
+      ],
+      "test-doc_table-0006-11276": [
+        12.0,
+        12.0
+      ],
+      "test-doc_table-0007-11283": [
+        12.0,
+        12.0
+      ],
+      "test-doc_table-0008-11290": [
+        12.0,
+        12.0
+      ],
+      "test-doc_table-0009-11297": [
+        12.0,
+        12.0
+      ],
+      "test-screenshot_ui-0000-21234": [
+        12.0,
+        12.0
+      ],
+      "test-screenshot_ui-0001-21241": [
+        12.0,
+        12.0
+      ],
+      "test-screenshot_ui-0002-21248": [
+        12.0,
+        12.0
+      ],
+      "test-screenshot_ui-0003-21255": [
+        12.0,
+        12.0
+      ],
+      "test-screenshot_ui-0004-21262": [
+        12.0,
+        12.0
+      ],
+      "test-screenshot_ui-0005-21269": [
+        12.0,
+        12.0
+      ],
+      "test-screenshot_ui-0006-21276": [
+        3.0,
+        12.0
+      ],
+      "test-screenshot_ui-0007-21283": [
+        12.0,
+        12.0
+      ],
+      "test-screenshot_ui-0008-21290": [
+        7.0,
+        12.0
+      ],
+      "test-screenshot_ui-0009-21297": [
+        12.0,
+        12.0
+      ],
+      "test-multi_frame-0000-31234": [
+        1.0,
+        12.0
+      ],
+      "test-multi_frame-0001-31241": [
+        2.0,
+        12.0
+      ],
+      "test-multi_frame-0002-31248": [
+        0.0,
+        12.0
+      ],
+      "test-multi_frame-0003-31255": [
+        1.0,
+        12.0
+      ],
+      "test-multi_frame-0004-31262": [
+        0.0,
+        12.0
+      ],
+      "test-multi_frame-0005-31269": [
+        1.0,
+        12.0
+      ],
+      "test-multi_frame-0006-31276": [
+        0.0,
+        12.0
+      ],
+      "test-multi_frame-0007-31283": [
+        2.0,
+        12.0
+      ],
+      "test-multi_frame-0008-31290": [
+        0.0,
+        12.0
+      ],
+      "test-multi_frame-0009-31297": [
+        3.0,
+        12.0
+      ]
+    },
+    "tool_trace_rate": {
+      "test-chart_agg-0000-1234": [
+        12.0,
+        12.0
+      ],
+      "test-chart_agg-0001-1241": [
+        12.0,
+        12.0
+      ],
+      "test-chart_agg-0002-1248": [
+        12.0,
+        12.0
+      ],
+      "test-chart_agg-0003-1255": [
+        12.0,
+        12.0
+      ],
+      "test-chart_agg-0004-1262": [
+        12.0,
+        12.0
+      ],
+      "test-chart_agg-0005-1269": [
+        12.0,
+        12.0
+      ],
+      "test-chart_agg-0006-1276": [
+        12.0,
+        12.0
+      ],
+      "test-chart_agg-0007-1283": [
+        12.0,
+        12.0
+      ],
+      "test-chart_agg-0008-1290": [
+        12.0,
+        12.0
+      ],
+      "test-chart_agg-0009-1297": [
+        12.0,
+        12.0
+      ],
+      "test-doc_table-0000-11234": [
+        12.0,
+        12.0
+      ],
+      "test-doc_table-0001-11241": [
+        12.0,
+        12.0
+      ],
+      "test-doc_table-0002-11248": [
+        12.0,
+        12.0
+      ],
+      "test-doc_table-0003-11255": [
+        12.0,
+        12.0
+      ],
+      "test-doc_table-0004-11262": [
+        12.0,
+        12.0
+      ],
+      "test-doc_table-0005-11269": [
+        12.0,
+        12.0
+      ],
+      "test-doc_table-0006-11276": [
+        12.0,
+        12.0
+      ],
+      "test-doc_table-0007-11283": [
+        12.0,
+        12.0
+      ],
+      "test-doc_table-0008-11290": [
+        12.0,
+        12.0
+      ],
+      "test-doc_table-0009-11297": [
+        12.0,
+        12.0
+      ],
+      "test-screenshot_ui-0000-21234": [
+        12.0,
+        12.0
+      ],
+      "test-screenshot_ui-0001-21241": [
+        12.0,
+        12.0
+      ],
+      "test-screenshot_ui-0002-21248": [
+        12.0,
+        12.0
+      ],
+      "test-screenshot_ui-0003-21255": [
+        12.0,
+        12.0
+      ],
+      "test-screenshot_ui-0004-21262": [
+        12.0,
+        12.0
+      ],
+      "test-screenshot_ui-0005-21269": [
+        12.0,
+        12.0
+      ],
+      "test-screenshot_ui-0006-21276": [
+        12.0,
+        12.0
+      ],
+      "test-screenshot_ui-0007-21283": [
+        12.0,
+        12.0
+      ],
+      "test-screenshot_ui-0008-21290": [
+        12.0,
+        12.0
+      ],
+      "test-screenshot_ui-0009-21297": [
+        12.0,
+        12.0
+      ],
+      "test-multi_frame-0000-31234": [
+        12.0,
+        12.0
+      ],
+      "test-multi_frame-0001-31241": [
+        12.0,
+        12.0
+      ],
+      "test-multi_frame-0002-31248": [
+        12.0,
+        12.0
+      ],
+      "test-multi_frame-0003-31255": [
+        12.0,
+        12.0
+      ],
+      "test-multi_frame-0004-31262": [
+        12.0,
+        12.0
+      ],
+      "test-multi_frame-0005-31269": [
+        12.0,
+        12.0
+      ],
+      "test-multi_frame-0006-31276": [
+        12.0,
+        12.0
+      ],
+      "test-multi_frame-0007-31283": [
+        12.0,
+        12.0
+      ],
+      "test-multi_frame-0008-31290": [
+        12.0,
+        12.0
+      ],
+      "test-multi_frame-0009-31297": [
+        12.0,
+        12.0
+      ]
+    },
+    "format_rate": {
+      "test-chart_agg-0000-1234": [
+        12.0,
+        12.0
+      ],
+      "test-chart_agg-0001-1241": [
+        12.0,
+        12.0
+      ],
+      "test-chart_agg-0002-1248": [
+        12.0,
+        12.0
+      ],
+      "test-chart_agg-0003-1255": [
+        12.0,
+        12.0
+      ],
+      "test-chart_agg-0004-1262": [
+        12.0,
+        12.0
+      ],
+      "test-chart_agg-0005-1269": [
+        12.0,
+        12.0
+      ],
+      "test-chart_agg-0006-1276": [
+        12.0,
+        12.0
+      ],
+      "test-chart_agg-0007-1283": [
+        12.0,
+        12.0
+      ],
+      "test-chart_agg-0008-1290": [
+        12.0,
+        12.0
+      ],
+      "test-chart_agg-0009-1297": [
+        12.0,
+        12.0
+      ],
+      "test-doc_table-0000-11234": [
+        12.0,
+        12.0
+      ],
+      "test-doc_table-0001-11241": [
+        12.0,
+        12.0
+      ],
+      "test-doc_table-0002-11248": [
+        12.0,
+        12.0
+      ],
+      "test-doc_table-0003-11255": [
+        12.0,
+        12.0
+      ],
+      "test-doc_table-0004-11262": [
+        12.0,
+        12.0
+      ],
+      "test-doc_table-0005-11269": [
+        12.0,
+        12.0
+      ],
+      "test-doc_table-0006-11276": [
+        12.0,
+        12.0
+      ],
+      "test-doc_table-0007-11283": [
+        12.0,
+        12.0
+      ],
+      "test-doc_table-0008-11290": [
+        12.0,
+        12.0
+      ],
+      "test-doc_table-0009-11297": [
+        12.0,
+        12.0
+      ],
+      "test-screenshot_ui-0000-21234": [
+        12.0,
+        12.0
+      ],
+      "test-screenshot_ui-0001-21241": [
+        12.0,
+        12.0
+      ],
+      "test-screenshot_ui-0002-21248": [
+        12.0,
+        12.0
+      ],
+      "test-screenshot_ui-0003-21255": [
+        12.0,
+        12.0
+      ],
+      "test-screenshot_ui-0004-21262": [
+        12.0,
+        12.0
+      ],
+      "test-screenshot_ui-0005-21269": [
+        12.0,
+        12.0
+      ],
+      "test-screenshot_ui-0006-21276": [
+        12.0,
+        12.0
+      ],
+      "test-screenshot_ui-0007-21283": [
+        12.0,
+        12.0
+      ],
+      "test-screenshot_ui-0008-21290": [
+        12.0,
+        12.0
+      ],
+      "test-screenshot_ui-0009-21297": [
+        12.0,
+        12.0
+      ],
+      "test-multi_frame-0000-31234": [
+        12.0,
+        12.0
+      ],
+      "test-multi_frame-0001-31241": [
+        12.0,
+        12.0
+      ],
+      "test-multi_frame-0002-31248": [
+        12.0,
+        12.0
+      ],
+      "test-multi_frame-0003-31255": [
+        12.0,
+        12.0
+      ],
+      "test-multi_frame-0004-31262": [
+        12.0,
+        12.0
+      ],
+      "test-multi_frame-0005-31269": [
+        12.0,
+        12.0
+      ],
+      "test-multi_frame-0006-31276": [
+        12.0,
+        12.0
+      ],
+      "test-multi_frame-0007-31283": [
+        12.0,
+        12.0
+      ],
+      "test-multi_frame-0008-31290": [
+        12.0,
+        12.0
+      ],
+      "test-multi_frame-0009-31297": [
+        12.0,
+        12.0
+      ]
+    },
+    "perception_recall": {
+      "test-chart_agg-0000-1234": [
+        12.0,
+        12.0
+      ],
+      "test-chart_agg-0001-1241": [
+        12.0,
+        12.0
+      ],
+      "test-chart_agg-0002-1248": [
+        12.0,
+        12.0
+      ],
+      "test-chart_agg-0003-1255": [
+        12.0,
+        12.0
+      ],
+      "test-chart_agg-0004-1262": [
+        12.0,
+        12.0
+      ],
+      "test-chart_agg-0005-1269": [
+        12.0,
+        12.0
+      ],
+      "test-chart_agg-0006-1276": [
+        12.0,
+        12.0
+      ],
+      "test-chart_agg-0007-1283": [
+        12.0,
+        12.0
+      ],
+      "test-chart_agg-0008-1290": [
+        12.0,
+        12.0
+      ],
+      "test-chart_agg-0009-1297": [
+        12.0,
+        12.0
+      ],
+      "test-doc_table-0000-11234": [
+        12.0,
+        12.0
+      ],
+      "test-doc_table-0001-11241": [
+        12.0,
+        12.0
+      ],
+      "test-doc_table-0002-11248": [
+        12.0,
+        12.0
+      ],
+      "test-doc_table-0003-11255": [
+        12.0,
+        12.0
+      ],
+      "test-doc_table-0004-11262": [
+        12.0,
+        12.0
+      ],
+      "test-doc_table-0005-11269": [
+        12.0,
+        12.0
+      ],
+      "test-doc_table-0006-11276": [
+        12.0,
+        12.0
+      ],
+      "test-doc_table-0007-11283": [
+        12.0,
+        12.0
+      ],
+      "test-doc_table-0008-11290": [
+        12.0,
+        12.0
+      ],
+      "test-doc_table-0009-11297": [
+        12.0,
+        12.0
+      ],
+      "test-screenshot_ui-0000-21234": [
+        6.0,
+        12.0
+      ],
+      "test-screenshot_ui-0001-21241": [
+        6.0,
+        12.0
+      ],
+      "test-screenshot_ui-0002-21248": [
+        6.0,
+        12.0
+      ],
+      "test-screenshot_ui-0003-21255": [
+        6.0,
+        12.0
+      ],
+      "test-screenshot_ui-0004-21262": [
+        6.0,
+        12.0
+      ],
+      "test-screenshot_ui-0005-21269": [
+        6.0,
+        12.0
+      ],
+      "test-screenshot_ui-0006-21276": [
+        6.0,
+        12.0
+      ],
+      "test-screenshot_ui-0007-21283": [
+        6.0,
+        12.0
+      ],
+      "test-screenshot_ui-0008-21290": [
+        6.0,
+        12.0
+      ],
+      "test-screenshot_ui-0009-21297": [
+        6.0,
+        12.0
+      ],
+      "test-multi_frame-0000-31234": [
+        8.000199999999998,
+        12.0
+      ],
+      "test-multi_frame-0001-31241": [
+        7.666799999999999,
+        12.0
+      ],
+      "test-multi_frame-0002-31248": [
+        6.3331,
+        12.0
+      ],
+      "test-multi_frame-0003-31255": [
+        8.666899999999998,
+        12.0
+      ],
+      "test-multi_frame-0004-31262": [
+        9.0003,
+        12.0
+      ],
+      "test-multi_frame-0005-31269": [
+        6.333499999999999,
+        12.0
+      ],
+      "test-multi_frame-0006-31276": [
+        9.666899999999998,
+        12.0
+      ],
+      "test-multi_frame-0007-31283": [
+        8.0003,
+        12.0
+      ],
+      "test-multi_frame-0008-31290": [
+        7.000199999999998,
+        12.0
+      ],
+      "test-multi_frame-0009-31297": [
+        8.0001,
+        12.0
+      ]
+    },
+    "tool_call_schema_validity": {
+      "test-chart_agg-0000-1234": [
+        12.0,
+        12.0
+      ],
+      "test-chart_agg-0001-1241": [
+        12.0,
+        12.0
+      ],
+      "test-chart_agg-0002-1248": [
+        12.0,
+        12.0
+      ],
+      "test-chart_agg-0003-1255": [
+        12.0,
+        12.0
+      ],
+      "test-chart_agg-0004-1262": [
+        12.0,
+        12.0
+      ],
+      "test-chart_agg-0005-1269": [
+        12.0,
+        12.0
+      ],
+      "test-chart_agg-0006-1276": [
+        12.0,
+        12.0
+      ],
+      "test-chart_agg-0007-1283": [
+        12.0,
+        12.0
+      ],
+      "test-chart_agg-0008-1290": [
+        12.0,
+        12.0
+      ],
+      "test-chart_agg-0009-1297": [
+        12.0,
+        12.0
+      ],
+      "test-doc_table-0000-11234": [
+        12.0,
+        12.0
+      ],
+      "test-doc_table-0001-11241": [
+        12.0,
+        12.0
+      ],
+      "test-doc_table-0002-11248": [
+        12.0,
+        12.0
+      ],
+      "test-doc_table-0003-11255": [
+        12.0,
+        12.0
+      ],
+      "test-doc_table-0004-11262": [
+        12.0,
+        12.0
+      ],
+      "test-doc_table-0005-11269": [
+        12.0,
+        12.0
+      ],
+      "test-doc_table-0006-11276": [
+        12.0,
+        12.0
+      ],
+      "test-doc_table-0007-11283": [
+        12.0,
+        12.0
+      ],
+      "test-doc_table-0008-11290": [
+        12.0,
+        12.0
+      ],
+      "test-doc_table-0009-11297": [
+        12.0,
+        12.0
+      ],
+      "test-screenshot_ui-0000-21234": [
+        36.0,
+        36.0
+      ],
+      "test-screenshot_ui-0001-21241": [
+        36.0,
+        36.0
+      ],
+      "test-screenshot_ui-0002-21248": [
+        36.0,
+        36.0
+      ],
+      "test-screenshot_ui-0003-21255": [
+        36.0,
+        36.0
+      ],
+      "test-screenshot_ui-0004-21262": [
+        36.0,
+        36.0
+      ],
+      "test-screenshot_ui-0005-21269": [
+        36.0,
+        36.0
+      ],
+      "test-screenshot_ui-0006-21276": [
+        36.0,
+        36.0
+      ],
+      "test-screenshot_ui-0007-21283": [
+        36.0,
+        36.0
+      ],
+      "test-screenshot_ui-0008-21290": [
+        36.0,
+        36.0
+      ],
+      "test-screenshot_ui-0009-21297": [
+        36.0,
+        36.0
+      ],
+      "test-multi_frame-0000-31234": [
+        12.0,
+        12.0
+      ],
+      "test-multi_frame-0001-31241": [
+        12.0,
+        12.0
+      ],
+      "test-multi_frame-0002-31248": [
+        12.0,
+        12.0
+      ],
+      "test-multi_frame-0003-31255": [
+        12.0,
+        12.0
+      ],
+      "test-multi_frame-0004-31262": [
+        12.0,
+        12.0
+      ],
+      "test-multi_frame-0005-31269": [
+        12.0,
+        12.0
+      ],
+      "test-multi_frame-0006-31276": [
+        12.0,
+        12.0
+      ],
+      "test-multi_frame-0007-31283": [
+        12.0,
+        12.0
+      ],
+      "test-multi_frame-0008-31290": [
+        12.0,
+        12.0
+      ],
+      "test-multi_frame-0009-31297": [
+        12.0,
+        12.0
+      ]
+    },
+    "pass@k": {
+      "test-chart_agg-0000-1234": [
+        3.0,
+        3.0
+      ],
+      "test-chart_agg-0001-1241": [
+        3.0,
+        3.0
+      ],
+      "test-chart_agg-0002-1248": [
+        3.0,
+        3.0
+      ],
+      "test-chart_agg-0003-1255": [
+        3.0,
+        3.0
+      ],
+      "test-chart_agg-0004-1262": [
+        3.0,
+        3.0
+      ],
+      "test-chart_agg-0005-1269": [
+        3.0,
+        3.0
+      ],
+      "test-chart_agg-0006-1276": [
+        3.0,
+        3.0
+      ],
+      "test-chart_agg-0007-1283": [
+        3.0,
+        3.0
+      ],
+      "test-chart_agg-0008-1290": [
+        3.0,
+        3.0
+      ],
+      "test-chart_agg-0009-1297": [
+        3.0,
+        3.0
+      ],
+      "test-doc_table-0000-11234": [
+        3.0,
+        3.0
+      ],
+      "test-doc_table-0001-11241": [
+        3.0,
+        3.0
+      ],
+      "test-doc_table-0002-11248": [
+        3.0,
+        3.0
+      ],
+      "test-doc_table-0003-11255": [
+        3.0,
+        3.0
+      ],
+      "test-doc_table-0004-11262": [
+        3.0,
+        3.0
+      ],
+      "test-doc_table-0005-11269": [
+        3.0,
+        3.0
+      ],
+      "test-doc_table-0006-11276": [
+        3.0,
+        3.0
+      ],
+      "test-doc_table-0007-11283": [
+        3.0,
+        3.0
+      ],
+      "test-doc_table-0008-11290": [
+        3.0,
+        3.0
+      ],
+      "test-doc_table-0009-11297": [
+        3.0,
+        3.0
+      ],
+      "test-screenshot_ui-0000-21234": [
+        3.0,
+        3.0
+      ],
+      "test-screenshot_ui-0001-21241": [
+        3.0,
+        3.0
+      ],
+      "test-screenshot_ui-0002-21248": [
+        3.0,
+        3.0
+      ],
+      "test-screenshot_ui-0003-21255": [
+        3.0,
+        3.0
+      ],
+      "test-screenshot_ui-0004-21262": [
+        3.0,
+        3.0
+      ],
+      "test-screenshot_ui-0005-21269": [
+        3.0,
+        3.0
+      ],
+      "test-screenshot_ui-0006-21276": [
+        2.0,
+        3.0
+      ],
+      "test-screenshot_ui-0007-21283": [
+        3.0,
+        3.0
+      ],
+      "test-screenshot_ui-0008-21290": [
+        3.0,
+        3.0
+      ],
+      "test-screenshot_ui-0009-21297": [
+        3.0,
+        3.0
+      ],
+      "test-multi_frame-0000-31234": [
+        1.0,
+        3.0
+      ],
+      "test-multi_frame-0001-31241": [
+        2.0,
+        3.0
+      ],
+      "test-multi_frame-0002-31248": [
+        0.0,
+        3.0
+      ],
+      "test-multi_frame-0003-31255": [
+        1.0,
+        3.0
+      ],
+      "test-multi_frame-0004-31262": [
+        0.0,
+        3.0
+      ],
+      "test-multi_frame-0005-31269": [
+        1.0,
+        3.0
+      ],
+      "test-multi_frame-0006-31276": [
+        0.0,
+        3.0
+      ],
+      "test-multi_frame-0007-31283": [
+        2.0,
+        3.0
+      ],
+      "test-multi_frame-0008-31290": [
+        0.0,
+        3.0
+      ],
+      "test-multi_frame-0009-31297": [
+        3.0,
+        3.0
+      ]
+    }
+  },
+  "mean_turns": 2.5,
+  "mean_reward": 1.3321,
   "per_family": {
     "chart_agg": {
-      "n_items": 1,
-      "n_rollouts": 4,
-      "pass@1": 0.0,
-      "task_completion_rate": 0.0,
-      "tool_call_schema_validity": 0.0,
-      "mean_turns": 1.75,
-      "perception_recall": 0.05
+      "n_items": 10,
+      "n_rollouts": 120,
+      "mean_turns": 2.0,
+      "rates": {
+        "pass@1": {
+          "num": 120.0,
+          "den": 120.0,
+          "rate": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ]
+        },
+        "task_completion_rate": {
+          "num": 120.0,
+          "den": 120.0,
+          "rate": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ]
+        },
+        "tool_trace_rate": {
+          "num": 120.0,
+          "den": 120.0,
+          "rate": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ]
+        },
+        "format_rate": {
+          "num": 120.0,
+          "den": 120.0,
+          "rate": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ]
+        },
+        "perception_recall": {
+          "num": 120.0,
+          "den": 120.0,
+          "rate": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ]
+        },
+        "tool_call_schema_validity": {
+          "num": 120.0,
+          "den": 120.0,
+          "rate": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ]
+        },
+        "pass@k": {
+          "num": 30.0,
+          "den": 30.0,
+          "rate": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "pass@1": 1.0,
+      "task_completion_rate": 1.0,
+      "tool_trace_rate": 1.0,
+      "format_rate": 1.0,
+      "perception_recall": 1.0,
+      "tool_call_schema_validity": 1.0,
+      "pass@k": 1.0
     },
     "doc_table": {
-      "n_items": 1,
-      "n_rollouts": 4,
-      "pass@1": 0.0,
-      "task_completion_rate": 0.0,
-      "tool_call_schema_validity": 0.5,
-      "mean_turns": 3.25,
-      "perception_recall": 0.4375
+      "n_items": 10,
+      "n_rollouts": 120,
+      "mean_turns": 2.0,
+      "rates": {
+        "pass@1": {
+          "num": 120.0,
+          "den": 120.0,
+          "rate": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ]
+        },
+        "task_completion_rate": {
+          "num": 120.0,
+          "den": 120.0,
+          "rate": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ]
+        },
+        "tool_trace_rate": {
+          "num": 120.0,
+          "den": 120.0,
+          "rate": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ]
+        },
+        "format_rate": {
+          "num": 120.0,
+          "den": 120.0,
+          "rate": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ]
+        },
+        "perception_recall": {
+          "num": 120.0,
+          "den": 120.0,
+          "rate": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ]
+        },
+        "tool_call_schema_validity": {
+          "num": 120.0,
+          "den": 120.0,
+          "rate": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ]
+        },
+        "pass@k": {
+          "num": 30.0,
+          "den": 30.0,
+          "rate": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ]
+        }
+      },
+      "pass@1": 1.0,
+      "task_completion_rate": 1.0,
+      "tool_trace_rate": 1.0,
+      "format_rate": 1.0,
+      "perception_recall": 1.0,
+      "tool_call_schema_validity": 1.0,
+      "pass@k": 1.0
     },
     "screenshot_ui": {
-      "n_items": 1,
-      "n_rollouts": 4,
-      "pass@1": 0.0,
-      "task_completion_rate": 0.0,
-      "tool_call_schema_validity": 0.0,
-      "mean_turns": 3.25,
-      "perception_recall": 0.0
+      "n_items": 10,
+      "n_rollouts": 120,
+      "mean_turns": 4.0,
+      "rates": {
+        "pass@1": {
+          "num": 106.0,
+          "den": 120.0,
+          "rate": 0.8833,
+          "ci95": [
+            0.7,
+            1.0
+          ]
+        },
+        "task_completion_rate": {
+          "num": 106.0,
+          "den": 120.0,
+          "rate": 0.8833,
+          "ci95": [
+            0.7,
+            1.0
+          ]
+        },
+        "tool_trace_rate": {
+          "num": 120.0,
+          "den": 120.0,
+          "rate": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ]
+        },
+        "format_rate": {
+          "num": 120.0,
+          "den": 120.0,
+          "rate": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ]
+        },
+        "perception_recall": {
+          "num": 60.0,
+          "den": 120.0,
+          "rate": 0.5,
+          "ci95": [
+            0.5,
+            0.5
+          ]
+        },
+        "tool_call_schema_validity": {
+          "num": 360.0,
+          "den": 360.0,
+          "rate": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ]
+        },
+        "pass@k": {
+          "num": 29.0,
+          "den": 30.0,
+          "rate": 0.9667,
+          "ci95": [
+            0.9,
+            1.0
+          ]
+        }
+      },
+      "pass@1": 0.8833,
+      "task_completion_rate": 0.8833,
+      "tool_trace_rate": 1.0,
+      "format_rate": 1.0,
+      "perception_recall": 0.5,
+      "tool_call_schema_validity": 1.0,
+      "pass@k": 0.9667
     },
     "multi_frame": {
-      "n_items": 1,
-      "n_rollouts": 4,
-      "pass@1": 0.0,
-      "task_completion_rate": 0.0,
-      "tool_call_schema_validity": 0.75,
-      "mean_turns": 4.0,
-      "perception_recall": 0.5
+      "n_items": 10,
+      "n_rollouts": 120,
+      "mean_turns": 2.0,
+      "rates": {
+        "pass@1": {
+          "num": 10.0,
+          "den": 120.0,
+          "rate": 0.0833,
+          "ci95": [
+            0.0333,
+            0.1333
+          ]
+        },
+        "task_completion_rate": {
+          "num": 10.0,
+          "den": 120.0,
+          "rate": 0.0833,
+          "ci95": [
+            0.0333,
+            0.1333
+          ]
+        },
+        "tool_trace_rate": {
+          "num": 120.0,
+          "den": 120.0,
+          "rate": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ]
+        },
+        "format_rate": {
+          "num": 120.0,
+          "den": 120.0,
+          "rate": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ]
+        },
+        "perception_recall": {
+          "num": 78.6683,
+          "den": 120.0,
+          "rate": 0.6556,
+          "ci95": [
+            0.6028,
+            0.7084
+          ]
+        },
+        "tool_call_schema_validity": {
+          "num": 120.0,
+          "den": 120.0,
+          "rate": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ]
+        },
+        "pass@k": {
+          "num": 10.0,
+          "den": 30.0,
+          "rate": 0.3333,
+          "ci95": [
+            0.1333,
+            0.5333
+          ]
+        }
+      },
+      "pass@1": 0.0833,
+      "task_completion_rate": 0.0833,
+      "tool_trace_rate": 1.0,
+      "format_rate": 1.0,
+      "perception_recall": 0.6556,
+      "tool_call_schema_validity": 1.0,
+      "pass@k": 0.3333
     }
   },
   "environment": {
-    "device": "mps",
-    "model_tier": "tiny",
-    "model_id": "HuggingFaceTB/SmolVLM-256M-Instruct",
-    "dtype": "float32",
-    "backend": "hf",
-    "rollout_backend_requested": "hf",
-    "commit_sha": "92d1644",
-    "model_params": 262254144,
-    "load_seconds": 14.55,
-    "eval_wall_clock_sec": 659.33,
-    "eval_wall_clock_hours": 0.1831,
-    "timestamp": 1793971611
+    "device": "cuda",
+    "model_tier": "small",
+    "model_id": "Qwen/Qwen2-VL-2B-Instruct",
+    "dtype": "bfloat16",
+    "backend": "vllm",
+    "rollout_backend_requested": "vllm",
+    "commit_sha": "9a4712e",
+    "model_params": 2245915136,
+    "load_seconds": 8.47,
+    "eval_wall_clock_sec": 51.36,
+    "eval_wall_clock_hours": 0.0143,
+    "timestamp": 1798077158
   }
 }
