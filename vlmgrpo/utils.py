@@ -211,3 +211,11 @@ def resolve_checkpoint(runs_dir: str | Path, name: str | None) -> Path | None:
         print(f"[checkpoints] registered path for {name!r} does not exist: {path}")
         return None
     return None
+
+
+def save_policy(model: Any, path: str | Path) -> None:
+    """Save the trained policy, without the frozen reference adapter that sits next to it."""
+    if hasattr(model, "peft_config"):
+        model.save_pretrained(path, selected_adapters=["default"])
+    else:
+        model.save_pretrained(path)

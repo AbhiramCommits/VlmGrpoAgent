@@ -37,6 +37,7 @@ from .utils import (
     read_jsonl,
     register_checkpoint,
     resolve_checkpoint,
+    save_policy,
     seed_everything,
     write_json,
 )
@@ -78,6 +79,28 @@ def collate_grpo(processor: Any, device: str, cfg: RunConfig, records: list[dict
     batch = collate_turns(processor, device, cfg.grpo.max_length, records, cfg.grpo.max_new_tokens)
     batch["advantages"] = torch.tensor([r["advantage"] for r in records], dtype=torch.float32, device=device)
     return batch
+
+
+class FrozenAdapter:
+    """The starting policy, as a second frozen adapter on the model being trained.
+
+    A separate copy of the base model would hold the same weights twice.
+    """
+
+    def __init__(self, model: Any, adapter: str | Path) -> None:
+        self.model = model
+        model.load_adapter(str(adapter), adapter_name="reference", is_trainable=False)
+        model.set_adapter("default")
+
+    def eval(self) -> None:
+        self.model.eval()
+
+    def __call__(self, **inputs: Any) -> Any:
+        self.model.set_adapter("reference")
+        try:
+            return self.model(**inputs)
+        finally:
+            self.model.set_adapter("default")
 
 
 def update_policy(
@@ -205,10 +228,13 @@ def train(cfg: RunConfig, sft_checkpoint: str | Path | None = None, max_steps: i
     )
     t0 = time.perf_counter()
     model, processor = load_vlm(tier, device, cfg.dtype, adapter_path=adapter, trainable=True)
-    ref_model, _ = load_vlm(tier, device, cfg.dtype, adapter_path=adapter)
-    for param in ref_model.parameters():
-        param.requires_grad_(False)
-    ref_model.eval()
+    if hasattr(model, "peft_config"):
+        ref_model = FrozenAdapter(model, adapter)
+    else:
+        ref_model, _ = load_vlm(tier, device, cfg.dtype, adapter_path=adapter)
+        for param in ref_model.parameters():
+            param.requires_grad_(False)
+        ref_model.eval()
     trainable = count_params(model, trainable_only=True)
     print(f"[grpo] tier={tier} device={device} dtype={dtype_name(dtype)} "
           f"trainable={trainable:,} group={cfg.grpo.group_size}")
@@ -351,7 +377,7 @@ def train(cfg: RunConfig, sft_checkpoint: str | Path | None = None, max_steps: i
 
     wall = time.perf_counter() - t0
     ckpt_dir = Path(cfg.runs_dir) / run_id / "grpo"
-    model.save_pretrained(ckpt_dir)
+    save_policy(model, ckpt_dir)
     try:
         processor.save_pretrained(ckpt_dir)
     except Exception:

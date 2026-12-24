@@ -147,3 +147,36 @@ def test_step_uses_every_prompt_with_its_own_group(cfg, monkeypatch):
     rows = [r for r in map(json.loads, metrics) if r["phase"] == "grpo" and "groups" in r and "task_ids" in r]
     assert all(len(set(r["task_ids"])) == 4 and r["zero_advantage_fraction"] == 0.5 for r in rows)
     assert all(r["examples"] == 4 for r in rows)  # only the two groups with a signal are trained on
+
+
+def test_frozen_adapter_keeps_the_starting_policy(tmp_path):
+    from peft import LoraConfig, PeftModel, get_peft_model
+
+    from vlmgrpo.utils import save_policy
+
+    config = LoraConfig(r=2, target_modules=["q_proj"], init_lora_weights="gaussian")
+    get_peft_model(build_stub_vlm()[0], config).save_pretrained(tmp_path / "sft")
+    model = PeftModel.from_pretrained(build_stub_vlm()[0], tmp_path / "sft", is_trainable=True).eval()
+    ids = torch.randint(5, 100, (1, 6))
+    inputs = {"input_ids": ids, "attention_mask": torch.ones_like(ids)}
+    policy = [p for p in model.parameters() if p.requires_grad]
+    reference = train_grpo.FrozenAdapter(model, tmp_path / "sft")
+
+    def logits(m):
+        with torch.no_grad():
+            return m(**inputs)["logits"]
+
+    start = logits(model)
+    assert torch.equal(logits(reference), start)
+    with torch.no_grad():
+        for p in policy:
+            p.add_(0.5)
+    assert not torch.allclose(logits(model), start)
+    assert torch.equal(logits(reference), start)
+    # using the reference leaves exactly the policy trainable
+    assert [id(p) for p in model.parameters() if p.requires_grad] == [id(p) for p in policy]
+
+    save_policy(model, tmp_path / "out")
+    assert not (tmp_path / "out" / "reference").exists()
+    again = PeftModel.from_pretrained(build_stub_vlm()[0], tmp_path / "out").eval()
+    assert torch.allclose(logits(again), logits(model))

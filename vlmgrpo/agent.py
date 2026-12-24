@@ -21,6 +21,7 @@ from PIL import Image
 
 from .prompts import NO_ACTION_REPLY, build_messages, format_prompt, observation_text
 from .tools import ToolSandbox, parse_tool_json
+from .utils import save_policy
 from .verify import format_ok, parse_answer_text, verify_tool_call_schema
 
 # --------------------------------------------------------------------------- #
@@ -246,7 +247,7 @@ class VLLMGenerator:
             return
         self.version += 1
         path = Path(self.directory.name) / str(self.version)
-        model.save_pretrained(path)
+        save_policy(model, path)
         # A new id every time: vLLM caches adapters by id.
         self.lora = LoRARequest(f"policy-{self.version}", self.version, str(path))
 
