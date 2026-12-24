@@ -114,8 +114,14 @@ def update_policy(
     device: str,
     micro_batch: int = 4,
 ) -> dict[str, Any]:
-    model.eval()  # dropout off: log-probs and gradients stay consistent
     ref_model.eval()
+    model.eval()  # dropout off: log-probs and gradients stay consistent
+    if getattr(model, "is_gradient_checkpointing", False):
+        # Checkpointing only runs in training mode.
+        model.train()
+        for module in model.modules():
+            if isinstance(module, torch.nn.Dropout):
+                module.eval()
     optimizer.zero_grad(set_to_none=True)
     chunks = [examples[i : i + micro_batch] for i in range(0, len(examples), micro_batch)]
     totals = {"loss": 0.0, "pg_loss": 0.0, "kl": 0.0, "clip_fraction": 0.0, "ratio_mean": 0.0}
@@ -235,6 +241,9 @@ def train(cfg: RunConfig, sft_checkpoint: str | Path | None = None, max_steps: i
         for param in ref_model.parameters():
             param.requires_grad_(False)
         ref_model.eval()
+    if device == "cuda" and tier != "stub":
+        # Two 2,560-token examples need 10 GB this way. Without it they need more than 24 GB.
+        model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
     trainable = count_params(model, trainable_only=True)
     print(f"[grpo] tier={tier} device={device} dtype={dtype_name(dtype)} "
           f"trainable={trainable:,} group={cfg.grpo.group_size}")
