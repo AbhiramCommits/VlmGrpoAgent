@@ -374,6 +374,8 @@ def train(cfg: RunConfig, sft_checkpoint: str | Path | None = None, max_steps: i
             "lr": round(scheduler.get_last_lr()[0], 8),
             "peak_memory_mb": peak,
         }
+        if cfg.grpo.val_every and step % cfg.grpo.val_every == 0:
+            save_policy(model, Path(cfg.runs_dir) / run_id / "grpo")  # a crash later keeps this much
         if cfg.grpo.val_every and step % cfg.grpo.val_every == 0 and val_items:
             row.update(quick_validation(model, processor, cfg, tier, device, val_items, generator))
         tracker.log(row, step=step)

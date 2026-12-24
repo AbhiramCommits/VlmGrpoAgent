@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import re
+import shutil
 import tempfile
 import time
 from dataclasses import asdict, dataclass, field
@@ -245,6 +246,8 @@ class VLLMGenerator:
 
         if not hasattr(model, "peft_config"):
             return
+        # vLLM is done with the previous adapter, and one per step would fill the disk.
+        shutil.rmtree(Path(self.directory.name) / str(self.version), ignore_errors=True)
         self.version += 1
         path = Path(self.directory.name) / str(self.version)
         save_policy(model, path)

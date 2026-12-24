@@ -180,3 +180,27 @@ def test_frozen_adapter_keeps_the_starting_policy(tmp_path):
     assert not (tmp_path / "out" / "reference").exists()
     again = PeftModel.from_pretrained(build_stub_vlm()[0], tmp_path / "out").eval()
     assert torch.allclose(logits(again), logits(model))
+
+
+def test_sync_keeps_only_the_current_adapter(tmp_path, monkeypatch):
+    import sys
+    import tempfile
+    from types import SimpleNamespace
+
+    from peft import LoraConfig, get_peft_model
+
+    from vlmgrpo.agent import VLLMGenerator
+
+    request = SimpleNamespace(LoRARequest=lambda name, number, path: SimpleNamespace(number=number, path=path))
+    monkeypatch.setitem(sys.modules, "vllm", SimpleNamespace())
+    monkeypatch.setitem(sys.modules, "vllm.lora", SimpleNamespace())
+    monkeypatch.setitem(sys.modules, "vllm.lora.request", request)
+    generator = VLLMGenerator.__new__(VLLMGenerator)
+    generator.version, generator.lora = 0, None
+    generator.directory = tempfile.TemporaryDirectory(dir=tmp_path)
+    model = get_peft_model(build_stub_vlm()[0], LoraConfig(r=2, target_modules=["q_proj"]))
+    for _ in range(3):
+        generator.sync(model)
+    assert [p.name for p in Path(generator.directory.name).iterdir()] == ["3"]
+    assert generator.lora.number == 3
+    assert (Path(generator.lora.path) / "adapter_config.json").exists()
