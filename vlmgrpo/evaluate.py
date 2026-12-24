@@ -13,6 +13,7 @@ from .agent import make_generator, run_episodes
 from .config import RunConfig, load_config
 from .registry import load_vlm, pick_model_tier
 from .rewards import reward_breakdown
+from .stats import Counts, rate
 from .tasks.families import FAMILIES, TaskItem
 from .utils import (
     count_params,
@@ -24,17 +25,6 @@ from .utils import (
     write_jsonl,
 )
 from .verify import perception_recall, verify_answer, verify_tool_trace
-
-METRIC_KEYS = (
-    "pass@1",
-    "pass@k",
-    "task_completion_rate",
-    "tool_call_schema_validity",
-    "mean_turns",
-    "perception_recall",
-    "tool_trace_rate",
-    "format_rate",
-)
 
 
 def load_split(cfg: RunConfig, split: str, max_items: int | None = None) -> list[TaskItem]:
@@ -56,22 +46,67 @@ def _mean(values: list[float]) -> float:
     return round(sum(values) / len(values), 4) if values else 0.0
 
 
-def _per_family_metrics(rows: list[dict[str, Any]]) -> dict[str, dict[str, float]]:
-    out: dict[str, dict[str, float]] = {}
+def _counts(rows: list[dict[str, Any]]) -> dict[str, Counts]:
+    """Numerator and denominator of every metric, per task."""
+    totals: dict[str, dict[str, list[float]]] = {}
+
+    def add(metric: str, task: str, num: float, den: float) -> None:
+        cell = totals.setdefault(metric, {}).setdefault(task, [0.0, 0.0])
+        cell[0] += num
+        cell[1] += den
+
+    attempts: dict[tuple[str, int], float] = {}
+    for r in rows:
+        task = r["task_id"]
+        add("pass@1", task, r["correct"], 1)
+        add("task_completion_rate", task, r["completion"], 1)
+        add("tool_trace_rate", task, r["trace_ok"], 1)
+        add("format_rate", task, r["format_ok"], 1)
+        add("perception_recall", task, r["recall"], 1)
+        add("tool_call_schema_validity", task, r["valid_calls"], r["calls"])
+        key = (task, r["seed"])
+        attempts[key] = max(attempts.get(key, 0.0), r["correct"])
+    for (task, _), solved in attempts.items():
+        add("pass@k", task, solved, 1)
+    return {m: {t: (n, d) for t, (n, d) in cells.items()} for m, cells in totals.items()}
+
+
+def _per_family_metrics(rows: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
+    out: dict[str, dict[str, Any]] = {}
     for family in FAMILIES:
         fam = [r for r in rows if r["family"] == family]
         if not fam:
             continue
+        rates = {name: rate(counts) for name, counts in _counts(fam).items()}
         out[family] = {
             "n_items": len({r["task_id"] for r in fam}),
             "n_rollouts": len(fam),
-            "pass@1": _mean([r["correct"] for r in fam]),
-            "task_completion_rate": _mean([r["completion"] for r in fam]),
-            "tool_call_schema_validity": _mean([r["schema_rate"] for r in fam]),
             "mean_turns": _mean([r["turns"] for r in fam]),
-            "perception_recall": _mean([r["recall"] for r in fam]),
+            "rates": rates,
+            **{name: r["rate"] or 0.0 for name, r in rates.items()},
         }
     return out
+
+
+def _score(traj: Any, item: TaskItem, seed: int, sample: int, cfg: RunConfig) -> dict[str, Any]:
+    correct = 1.0 if verify_answer(traj.pred_answer, item.gold_answer) else 0.0
+    trace_ok = 1.0 if verify_tool_trace(traj.tool_calls, item) else 0.0
+    calls = traj.tool_calls
+    return {
+        "task_id": traj.task_id,
+        "family": traj.family,
+        "seed": seed,
+        "sample": sample,
+        "correct": correct,
+        "completion": correct * trace_ok,
+        "trace_ok": trace_ok,
+        "calls": len(calls),
+        "valid_calls": sum(1 for c in calls if c.get("schema_valid") or c.get("ok")),
+        "turns": traj.n_turns,
+        "recall": perception_recall(traj.perception_text(), item.gold_perception_facts),
+        "format_ok": 1.0 if traj.format_valid else 0.0,
+        "reward": reward_breakdown(traj, item, cfg)["total"],
+    }
 
 
 def evaluate(
@@ -111,102 +146,54 @@ def evaluate(
     items = load_split(cfg, split, max_items if max_items is not None else cfg.eval.max_items)
     if not items:
         raise RuntimeError(f"No items for split {split}")
-    sfx = seed if seed is not None else cfg.seed
-    seed_everything(sfx)
-    # Standard pass@k protocol: one greedy rollout per item for pass@1, plus
-    # k-1 temperature samples; pass@k counts any success among all k.
+    seeds = [seed] if seed is not None else list(cfg.eval.seeds)
+    seed_everything(seeds[0])
+    # Every seed draws k samples per item. pass@1 is the share of all samples that are
+    # correct and pass@k the share of (item, seed) pairs with at least one correct
+    # sample. One greedy rollout per item is reported on its own.
     base_rollout = replace(
         cfg.rollout,
         max_turns=cfg.eval.max_turns,
         max_new_tokens=cfg.eval.max_new_tokens,
         batch_size=cfg.eval.batch_size,
     )
-    greedy_cfg = replace(cfg, rollout=replace(base_rollout, do_sample=False, temperature=0.0), seed=sfx)
+    greedy_cfg = replace(cfg, rollout=replace(base_rollout, do_sample=False, temperature=0.0))
     sample_cfg = replace(
-        cfg,
-        rollout=replace(base_rollout, do_sample=True, temperature=cfg.eval.temperature, top_p=0.95),
-        seed=sfx,
+        cfg, rollout=replace(base_rollout, do_sample=True, temperature=cfg.eval.temperature, top_p=0.95)
     )
     generator = make_generator(model, processor, sample_cfg, tier, device)
 
     t0 = time.perf_counter()
-    greedy_trajs = run_episodes(
-        model, processor, items, greedy_cfg, generator=generator, tier=tier, device=device
-    )
-    n_samples = max(0, int(k) - 1)
-    sampled: list[Any] = []
-    sampled_items: list[TaskItem] = []
-    if n_samples:
-        for rep in range(n_samples):
-            for item in items:
-                clone = TaskItem.from_dict(item.to_dict())
-                clone.seed = item.seed + (rep + 1) * 1_000_003
-                sampled_items.append(clone)
+    greedy = run_episodes(model, processor, items, greedy_cfg, generator=generator, tier=tier, device=device)
+    greedy_rows = [_score(t, item, -1, 0, cfg) for t, item in zip(greedy, items)]
+    rows: list[dict[str, Any]] = []
+    trajectories: list[Any] = []
+    repeated = [item for item in items for _ in range(int(k))]
+    for current in seeds:
+        seed_everything(current)
+        generator.reseed(current)
         sampled = run_episodes(
-            model, processor, sampled_items, sample_cfg, generator=generator, tier=tier, device=device
+            model, processor, repeated, sample_cfg, generator=generator, tier=tier, device=device
         )
-    trajectories = []
-    repeated = []
-    for idx, item in enumerate(items):
-        trajectories.append(greedy_trajs[idx])
-        repeated.append(item)
-        for rep in range(n_samples):
-            trajectories.append(sampled[rep * len(items) + idx])
-            repeated.append(sampled_items[rep * len(items) + idx])
+        trajectories += sampled
+        rows += [_score(t, item, current, i % int(k), cfg) for i, (t, item) in enumerate(zip(sampled, repeated))]
     wall = time.perf_counter() - t0
 
-    rows: list[dict[str, Any]] = []
-    by_task: dict[str, list[dict[str, Any]]] = {}
-    all_calls = 0
-    all_valid = 0
-    for traj, item in zip(trajectories, repeated):
-        correct = 1.0 if verify_answer(traj.pred_answer, item.gold_answer) else 0.0
-        trace_ok = 1.0 if verify_tool_trace(traj.tool_calls, item) else 0.0
-        completion = 1.0 if (correct and trace_ok) else 0.0
-        calls = traj.tool_calls
-        schema_rate = (
-            sum(1 for c in calls if c.get("schema_valid") or c.get("ok")) / len(calls) if calls else 0.0
-        )
-        all_calls += len(calls)
-        all_valid += sum(1 for c in calls if c.get("schema_valid") or c.get("ok"))
-        row = {
-            "task_id": traj.task_id,
-            "family": traj.family,
-            "sample": len(by_task.get(traj.task_id, [])),
-            "correct": correct,
-            "completion": completion,
-            "trace_ok": trace_ok,
-            "schema_rate": round(schema_rate, 4),
-            "turns": traj.n_turns,
-            "recall": perception_recall(traj.perception_text(), item.gold_perception_facts),
-            "format_ok": 1.0 if traj.format_valid else 0.0,
-            "pred_answer": traj.pred_answer,
-            "gold_answer": item.gold_answer,
-            "stopped_reason": traj.stopped_reason,
-            "reward": reward_breakdown(traj, item, cfg)["total"],
-        }
-        rows.append(row)
-        by_task.setdefault(traj.task_id, []).append(row)
-
-    pass_at_k = _mean(
-        [1.0 if any(r["correct"] > 0 for r in group) else 0.0 for group in by_task.values()]
-    )
+    counts = _counts(rows)
+    rates = {name: rate(c) for name, c in counts.items()}
     metrics = {
         "checkpoint": checkpoint_name,
         "checkpoint_path": str(adapter) if adapter else None,
         "split": split,
         "k": k,
-        "n_items": len({r["task_id"] for r in rows}),
+        "seeds": seeds,
+        "n_items": len(items),
         "n_rollouts": len(rows),
-        "pass@1": _mean([r["correct"] for r in rows]),
-        "pass@k": pass_at_k if k > 1 else _mean([r["correct"] for r in rows]),
-        "task_completion_rate": _mean([r["completion"] for r in rows]),
-        "tool_call_schema_validity": round(all_valid / all_calls, 4) if all_calls else 0.0,
-        "tool_call_schema_validity_rollout_mean": _mean([r["schema_rate"] for r in rows]),
+        **{name: r["rate"] or 0.0 for name, r in rates.items()},
+        "rates": rates,
+        "greedy": {name: rate(c) for name, c in _counts(greedy_rows).items() if name != "pass@k"},
+        "counts_per_task": counts,
         "mean_turns": _mean([float(r["turns"]) for r in rows]),
-        "perception_recall": _mean([r["recall"] for r in rows]),
-        "tool_trace_rate": _mean([r["trace_ok"] for r in rows]),
-        "format_rate": _mean([r["format_ok"] for r in rows]),
         "mean_reward": _mean([r["reward"] for r in rows]),
         "per_family": _per_family_metrics(rows),
         "environment": {
@@ -255,7 +242,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--limit", type=int, default=None, help="alias for --max-items")
     parser.add_argument("--device", default=None)
     parser.add_argument("--model-tier", default=None)
-    parser.add_argument("--seed", type=int, default=None)
+    parser.add_argument("--seed", type=int, default=None, help="one seed instead of eval.seeds")
+    parser.add_argument("--backend", choices=("hf", "vllm"), default=None)
     args = parser.parse_args(argv)
 
     cfg = load_config(args.config)
@@ -263,6 +251,8 @@ def main(argv: list[str] | None = None) -> int:
         cfg.model_tier = args.model_tier
     if args.device:
         cfg.device = args.device
+    if args.backend:
+        cfg.rollout.backend = args.backend
     splits = [args.split] if args.split else [s.strip() for s in args.splits.split(",") if s.strip()]
     k = args.k if args.k is not None else cfg.eval.k
     max_items = args.max_items if args.max_items is not None else args.limit

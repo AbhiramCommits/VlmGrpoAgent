@@ -15,6 +15,7 @@ wandb/
 *.pth
 *.ckpt
 data/images/
+data/small/
 results/trajectories/
 results/ci/
 

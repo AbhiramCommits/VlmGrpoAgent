@@ -73,8 +73,8 @@ def make_plots(cfg: RunConfig | None = None) -> list[str]:
         steps = [r["step"] for r in rows]
         rewards = [r.get("reward_mean", 0.0) for r in rows]
         fig, ax = plt.subplots(figsize=(6.4, 3.6))
-        ax.plot(steps, rewards, color="#4C72B0", alpha=0.45, label="group mean reward")
-        window = max(1, min(5, len(rewards) // 3 or 1))
+        ax.plot(steps, rewards, color="#4C72B0", alpha=0.45, label="mean reward per step")
+        window = max(1, min(20, len(rewards) // 5))
         if len(rewards) >= window:
             smooth = np.convolve(rewards, np.ones(window) / window, mode="valid")
             ax.plot(steps[window - 1 :], smooth, color="#C44E52", lw=2, label=f"{window}-step mean")
@@ -88,7 +88,7 @@ def make_plots(cfg: RunConfig | None = None) -> list[str]:
         steps = [r["step"] for r in rows]
         train_completion = [r.get("train_completion", 0.0) for r in rows]
         fig, ax = plt.subplots(figsize=(6.4, 3.6))
-        ax.plot(steps, train_completion, color="#55A868", alpha=0.5, label="train completion (group)")
+        ax.plot(steps, train_completion, color="#55A868", alpha=0.5, label="train completion")
         val_steps = [r["step"] for r in rows if "val_completion" in r]
         val_completion = [r["val_completion"] for r in rows if "val_completion" in r]
         if val_steps:
@@ -164,8 +164,12 @@ def make_plots(cfg: RunConfig | None = None) -> list[str]:
                 x = np.arange(len(split_names))
                 width = 0.8 / 3
                 for i, lab in enumerate(("BASE", "SFT", "GRPO")):
-                    vals = [metrics.get(lab, {}).get(s, {}).get(metric, 0.0) for s in split_names]
-                    ax.bar(x + (i - 1) * width, vals, width=width, color=COLORS[lab], label=lab)
+                    rates = [metrics[lab][s]["rates"].get(metric) or {} for s in split_names]
+                    vals = [r.get("rate") or 0.0 for r in rates]
+                    bounds = [r.get("ci95") or [v, v] for r, v in zip(rates, vals)]
+                    err = [[max(0.0, v - b[0]) for v, b in zip(vals, bounds)],
+                           [max(0.0, b[1] - v) for v, b in zip(vals, bounds)]]
+                    ax.bar(x + (i - 1) * width, vals, width=width, color=COLORS[lab], label=lab, yerr=err, capsize=3)
                 ax.set_xticks(x)
                 ax.set_xticklabels(split_names, fontsize=9)
                 ax.set_ylim(0, 1.02)

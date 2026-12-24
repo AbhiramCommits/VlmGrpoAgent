@@ -1,256 +1,275 @@
 {
   "test": {
     "base": {
-      "n_rollouts": 16,
-      "n_failed": 16,
+      "n_rollouts": 480,
+      "n_failed": 480,
       "failure_rate": 1.0,
       "counts": {
-        "PERCEPTION": 0,
-        "PLANNING": 0,
+        "PERCEPTION": 104,
+        "PLANNING": 24,
         "TOOL_SCHEMA": 0,
         "EXECUTION": 0,
         "ARITHMETIC": 0,
-        "FORMAT": 16,
-        "BUDGET": 0
+        "FORMAT": 351,
+        "BUDGET": 1
       },
       "rates": {
-        "PERCEPTION": 0.0,
-        "PLANNING": 0.0,
+        "PERCEPTION": 0.2167,
+        "PLANNING": 0.05,
         "TOOL_SCHEMA": 0.0,
         "EXECUTION": 0.0,
         "ARITHMETIC": 0.0,
-        "FORMAT": 1.0,
-        "BUDGET": 0.0
+        "FORMAT": 0.7312,
+        "BUDGET": 0.0021
       },
       "dominant_bucket": "FORMAT",
       "success_count": 0,
       "per_family": {
         "chart_agg": {
-          "FORMAT": 4
+          "FORMAT": 79,
+          "PERCEPTION": 29,
+          "PLANNING": 11,
+          "BUDGET": 1
         },
         "doc_table": {
-          "FORMAT": 4
+          "FORMAT": 107,
+          "PLANNING": 3,
+          "PERCEPTION": 10
         },
         "screenshot_ui": {
-          "FORMAT": 4
+          "FORMAT": 119,
+          "PLANNING": 1
         },
         "multi_frame": {
-          "FORMAT": 4
+          "PERCEPTION": 65,
+          "FORMAT": 46,
+          "PLANNING": 9
         }
       }
     },
     "sft": {
-      "n_rollouts": 16,
-      "n_failed": 16,
-      "failure_rate": 1.0,
+      "n_rollouts": 480,
+      "n_failed": 124,
+      "failure_rate": 0.2583,
       "counts": {
-        "PERCEPTION": 3,
-        "PLANNING": 1,
+        "PERCEPTION": 25,
+        "PLANNING": 0,
         "TOOL_SCHEMA": 0,
         "EXECUTION": 0,
-        "ARITHMETIC": 0,
-        "FORMAT": 7,
-        "BUDGET": 5
+        "ARITHMETIC": 99,
+        "FORMAT": 0,
+        "BUDGET": 0
       },
       "rates": {
-        "PERCEPTION": 0.1875,
-        "PLANNING": 0.0625,
+        "PERCEPTION": 0.0521,
+        "PLANNING": 0.0,
         "TOOL_SCHEMA": 0.0,
         "EXECUTION": 0.0,
-        "ARITHMETIC": 0.0,
-        "FORMAT": 0.4375,
-        "BUDGET": 0.3125
+        "ARITHMETIC": 0.2062,
+        "FORMAT": 0.0,
+        "BUDGET": 0.0
       },
-      "dominant_bucket": "FORMAT",
-      "success_count": 0,
+      "dominant_bucket": "ARITHMETIC",
+      "success_count": 356,
       "per_family": {
         "chart_agg": {
-          "PERCEPTION": 1,
-          "FORMAT": 3
+          "SUCCESS": 120
         },
         "doc_table": {
-          "BUDGET": 1,
-          "PLANNING": 1,
-          "PERCEPTION": 1,
-          "FORMAT": 1
+          "SUCCESS": 120
         },
         "screenshot_ui": {
-          "FORMAT": 3,
-          "PERCEPTION": 1
+          "SUCCESS": 106,
+          "ARITHMETIC": 14
         },
         "multi_frame": {
-          "BUDGET": 4
+          "ARITHMETIC": 85,
+          "PERCEPTION": 25,
+          "SUCCESS": 10
         }
       }
     },
     "grpo": {
-      "n_rollouts": 16,
-      "n_failed": 16,
-      "failure_rate": 1.0,
+      "n_rollouts": 480,
+      "n_failed": 124,
+      "failure_rate": 0.2583,
       "counts": {
-        "PERCEPTION": 4,
-        "PLANNING": 1,
-        "TOOL_SCHEMA": 1,
+        "PERCEPTION": 41,
+        "PLANNING": 0,
+        "TOOL_SCHEMA": 0,
         "EXECUTION": 0,
-        "ARITHMETIC": 0,
-        "FORMAT": 5,
-        "BUDGET": 5
+        "ARITHMETIC": 83,
+        "FORMAT": 0,
+        "BUDGET": 0
       },
       "rates": {
-        "PERCEPTION": 0.25,
-        "PLANNING": 0.0625,
-        "TOOL_SCHEMA": 0.0625,
+        "PERCEPTION": 0.0854,
+        "PLANNING": 0.0,
+        "TOOL_SCHEMA": 0.0,
         "EXECUTION": 0.0,
-        "ARITHMETIC": 0.0,
-        "FORMAT": 0.3125,
-        "BUDGET": 0.3125
+        "ARITHMETIC": 0.1729,
+        "FORMAT": 0.0,
+        "BUDGET": 0.0
       },
-      "dominant_bucket": "FORMAT",
-      "success_count": 0,
+      "dominant_bucket": "ARITHMETIC",
+      "success_count": 356,
       "per_family": {
         "chart_agg": {
-          "PERCEPTION": 2,
-          "FORMAT": 2
+          "SUCCESS": 120
         },
         "doc_table": {
-          "BUDGET": 1,
-          "PLANNING": 1,
-          "PERCEPTION": 1,
-          "TOOL_SCHEMA": 1
+          "SUCCESS": 120
         },
         "screenshot_ui": {
-          "FORMAT": 3,
-          "PERCEPTION": 1
+          "SUCCESS": 101,
+          "ARITHMETIC": 19
         },
         "multi_frame": {
-          "BUDGET": 4
+          "ARITHMETIC": 64,
+          "PERCEPTION": 41,
+          "SUCCESS": 15
         }
       }
     }
   },
   "test_hard": {
     "base": {
-      "n_rollouts": 16,
-      "n_failed": 16,
+      "n_rollouts": 480,
+      "n_failed": 480,
       "failure_rate": 1.0,
       "counts": {
-        "PERCEPTION": 0,
-        "PLANNING": 0,
-        "TOOL_SCHEMA": 0,
-        "EXECUTION": 0,
-        "ARITHMETIC": 0,
-        "FORMAT": 16,
-        "BUDGET": 0
-      },
-      "rates": {
-        "PERCEPTION": 0.0,
-        "PLANNING": 0.0,
-        "TOOL_SCHEMA": 0.0,
-        "EXECUTION": 0.0,
-        "ARITHMETIC": 0.0,
-        "FORMAT": 1.0,
-        "BUDGET": 0.0
-      },
-      "dominant_bucket": "FORMAT",
-      "success_count": 0,
-      "per_family": {
-        "chart_agg": {
-          "FORMAT": 4
-        },
-        "doc_table": {
-          "FORMAT": 4
-        },
-        "screenshot_ui": {
-          "FORMAT": 4
-        },
-        "multi_frame": {
-          "FORMAT": 4
-        }
-      }
-    },
-    "sft": {
-      "n_rollouts": 16,
-      "n_failed": 16,
-      "failure_rate": 1.0,
-      "counts": {
-        "PERCEPTION": 6,
-        "PLANNING": 0,
+        "PERCEPTION": 258,
+        "PLANNING": 42,
         "TOOL_SCHEMA": 0,
         "EXECUTION": 1,
         "ARITHMETIC": 0,
-        "FORMAT": 9,
+        "FORMAT": 179,
         "BUDGET": 0
       },
       "rates": {
-        "PERCEPTION": 0.375,
-        "PLANNING": 0.0,
+        "PERCEPTION": 0.5375,
+        "PLANNING": 0.0875,
         "TOOL_SCHEMA": 0.0,
-        "EXECUTION": 0.0625,
+        "EXECUTION": 0.0021,
         "ARITHMETIC": 0.0,
-        "FORMAT": 0.5625,
+        "FORMAT": 0.3729,
         "BUDGET": 0.0
       },
-      "dominant_bucket": "FORMAT",
+      "dominant_bucket": "PERCEPTION",
       "success_count": 0,
       "per_family": {
         "chart_agg": {
-          "PERCEPTION": 3,
-          "FORMAT": 1
+          "FORMAT": 45,
+          "PERCEPTION": 57,
+          "PLANNING": 18
         },
         "doc_table": {
-          "PERCEPTION": 3,
-          "FORMAT": 1
+          "FORMAT": 38,
+          "PERCEPTION": 73,
+          "PLANNING": 9
         },
         "screenshot_ui": {
-          "FORMAT": 4
+          "FORMAT": 75,
+          "PERCEPTION": 41,
+          "PLANNING": 4
         },
         "multi_frame": {
-          "FORMAT": 3,
+          "PERCEPTION": 87,
+          "FORMAT": 21,
+          "PLANNING": 11,
           "EXECUTION": 1
         }
       }
     },
-    "grpo": {
-      "n_rollouts": 16,
-      "n_failed": 16,
+    "sft": {
+      "n_rollouts": 480,
+      "n_failed": 480,
       "failure_rate": 1.0,
       "counts": {
-        "PERCEPTION": 5,
-        "PLANNING": 0,
-        "TOOL_SCHEMA": 1,
-        "EXECUTION": 1,
-        "ARITHMETIC": 0,
-        "FORMAT": 9,
+        "PERCEPTION": 4,
+        "PLANNING": 245,
+        "TOOL_SCHEMA": 26,
+        "EXECUTION": 84,
+        "ARITHMETIC": 120,
+        "FORMAT": 1,
         "BUDGET": 0
       },
       "rates": {
-        "PERCEPTION": 0.3125,
-        "PLANNING": 0.0,
-        "TOOL_SCHEMA": 0.0625,
-        "EXECUTION": 0.0625,
-        "ARITHMETIC": 0.0,
-        "FORMAT": 0.5625,
+        "PERCEPTION": 0.0083,
+        "PLANNING": 0.5104,
+        "TOOL_SCHEMA": 0.0542,
+        "EXECUTION": 0.175,
+        "ARITHMETIC": 0.25,
+        "FORMAT": 0.0021,
         "BUDGET": 0.0
       },
-      "dominant_bucket": "FORMAT",
+      "dominant_bucket": "PLANNING",
       "success_count": 0,
       "per_family": {
         "chart_agg": {
-          "FORMAT": 2,
-          "PERCEPTION": 2
+          "PLANNING": 56,
+          "EXECUTION": 53,
+          "TOOL_SCHEMA": 10,
+          "FORMAT": 1
         },
         "doc_table": {
-          "EXECUTION": 1,
-          "FORMAT": 1,
-          "PERCEPTION": 2
+          "EXECUTION": 27,
+          "TOOL_SCHEMA": 16,
+          "PLANNING": 77
         },
         "screenshot_ui": {
-          "PERCEPTION": 1,
-          "FORMAT": 3
+          "ARITHMETIC": 120
         },
         "multi_frame": {
-          "FORMAT": 3,
-          "TOOL_SCHEMA": 1
+          "PLANNING": 112,
+          "PERCEPTION": 4,
+          "EXECUTION": 4
+        }
+      }
+    },
+    "grpo": {
+      "n_rollouts": 480,
+      "n_failed": 480,
+      "failure_rate": 1.0,
+      "counts": {
+        "PERCEPTION": 7,
+        "PLANNING": 219,
+        "TOOL_SCHEMA": 34,
+        "EXECUTION": 99,
+        "ARITHMETIC": 120,
+        "FORMAT": 1,
+        "BUDGET": 0
+      },
+      "rates": {
+        "PERCEPTION": 0.0146,
+        "PLANNING": 0.4562,
+        "TOOL_SCHEMA": 0.0708,
+        "EXECUTION": 0.2062,
+        "ARITHMETIC": 0.25,
+        "FORMAT": 0.0021,
+        "BUDGET": 0.0
+      },
+      "dominant_bucket": "PLANNING",
+      "success_count": 0,
+      "per_family": {
+        "chart_agg": {
+          "PLANNING": 38,
+          "EXECUTION": 69,
+          "TOOL_SCHEMA": 12,
+          "FORMAT": 1
+        },
+        "doc_table": {
+          "EXECUTION": 29,
+          "TOOL_SCHEMA": 22,
+          "PLANNING": 69
+        },
+        "screenshot_ui": {
+          "ARITHMETIC": 120
+        },
+        "multi_frame": {
+          "PLANNING": 112,
+          "PERCEPTION": 7,
+          "EXECUTION": 1
         }
       }
     }

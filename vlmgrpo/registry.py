@@ -2,7 +2,7 @@
 
 Tiers
 -----
-``stub``  ~1.4M parameter randomly-initialised VLM (no download, CI/test tier)
+``stub``  ~1.8M parameter randomly-initialised VLM (no download, CI/test tier)
 ``tiny``  HuggingFaceTB/SmolVLM-256M-Instruct  (CPU / MPS viable)
 ``small`` Qwen/Qwen2-VL-2B-Instruct           (CUDA >= 8 GB)
 ``base``  Qwen/Qwen2.5-VL-3B-Instruct         (CUDA >= 14 GB)
@@ -25,7 +25,7 @@ from transformers import GenerationMixin, PretrainedConfig, PreTrainedModel
 TIERS: dict[str, dict[str, Any]] = {
     "stub": {
         "hf_id": None,
-        "params": "1.4M",
+        "params": "1.8M",
         "device": "any",
         "min_vram_gb": 0.0,
         "description": "randomly-initialised local VLM for tests/CI (no download)",
@@ -63,6 +63,10 @@ def detect_device() -> str:
     if getattr(torch.backends, "mps", None) is not None and torch.backends.mps.is_available():
         return "mps"
     return "cpu"
+
+
+def gpu_name() -> str | None:
+    return torch.cuda.get_device_name(0) if torch.cuda.is_available() else None
 
 
 def _vram_gb(device: str) -> float:

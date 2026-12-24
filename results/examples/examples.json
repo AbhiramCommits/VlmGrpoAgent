@@ -1,54 +1,31 @@
 [
   {
-    "bucket": "PERCEPTION",
+    "bucket": "SUCCESS",
     "task_id": "test-chart_agg-0000-1234",
     "family": "chart_agg",
     "question": "The bar chart shows orders shipped per day. What is the mean of the three lowest bars? Round to 2 decimals.",
     "gold_answer": "16.00",
-    "pred_answer": "44.0",
+    "pred_answer": "16.00",
     "turns": [
       {
         "turn": 0,
-        "raw_text": "<think>I will use the formula: <think>;</think>\n<tool>(19,22,22,18,18,18)</tool>\n<answer>44.0</answer>\n<think>The value is 44.0</think>\n<source>",
-        "action_type": "answer",
-        "tool_name": null,
-        "tool_args": null,
-        "schema_valid": false,
-        "tool_ok": null,
-        "tool_stdout": "",
+        "raw_text": "<think>I will use Python to compute the aggregate exactly.</think>\n<tool>{\"name\": \"python_exec\", \"args\": {\"code\": \"vals = [32, 28, 21, 18, 9]\\nlow = sorted(vals)[:3]\\nprint(round(sum(low)/len(low), 2))\"}}</tool>",
+        "action_type": "tool",
+        "tool_name": "python_exec",
+        "tool_args": {
+          "code": "vals = [32, 28, 21, 18, 9]\nlow = sorted(vals)[:3]\nprint(round(sum(low)/len(low), 2))"
+        },
+        "schema_valid": true,
+        "tool_ok": true,
+        "tool_stdout": "16.0",
         "tool_error": "",
-        "observation": "",
-        "gen_seconds": 10.311,
-        "tool_seconds": 0.0
-      }
-    ],
-    "annotation": "Perception failure: the trajectory never surfaced the visual facts ['bar:Sun', 'bar:Fri', 'bar:Wed', 'bar:Sat']; no downstream arithmetic could be right."
-  },
-  {
-    "bucket": "PLANNING",
-    "task_id": "test-doc_table-0000-11234",
-    "family": "doc_table",
-    "question": "The image is a vendor invoice table. What is the total amount (qty * unit price) for rows where region is North and qty is at least 3? Round to 2 decimals.",
-    "gold_answer": "344.97",
-    "pred_answer": "5.00",
-    "turns": [
-      {
-        "turn": 0,
-        "raw_text": "<think>I will use Python to compute the aggregate exactly.</think>\n<tool>{\"name\": \"python_exec\", \"args\": {\"code\": \"q = [3, 5, 3, 6, 3, 5, 10, 15, 15, 2, 2, 6, 5, 3, 3, 5, 3, 5, 4",
-        "action_type": "none",
-        "tool_name": null,
-        "tool_args": null,
-        "schema_valid": false,
-        "tool_ok": null,
-        "tool_stdout": "",
-        "tool_error": "",
-        "observation": "",
-        "gen_seconds": 10.0639,
-        "tool_seconds": 0.0
+        "observation": "OBSERVATION {\"tool\": \"python_exec\", \"ok\": true, \"stdout\": \"16.0\", \"error\": \"\"}",
+        "gen_seconds": 0.0185,
+        "tool_seconds": 0.0387
       },
       {
         "turn": 1,
-        "raw_text": "<think>I will use Python to compute the aggregate exactly.</think>\n<answer>5.00</answer>",
+        "raw_text": "<think>The observation gives the value I need; I will answer with it.</think>\n<answer>16.00</answer>",
         "action_type": "answer",
         "tool_name": null,
         "tool_args": null,
@@ -57,10 +34,51 @@
         "tool_stdout": "",
         "tool_error": "",
         "observation": "",
-        "gen_seconds": 9.0176,
+        "gen_seconds": 0.0076,
         "tool_seconds": 0.0
       }
     ],
-    "annotation": "Planning failure: facts were surfaced but the required tool sequence ['python_exec'] was not executed in a feasible order."
+    "annotation": "Success: parsed answer '16.00' matches gold '16.00' and the required tool sequence ['python_exec'] was executed."
+  },
+  {
+    "bucket": "PERCEPTION",
+    "task_id": "test-multi_frame-0000-31234",
+    "family": "multi_frame",
+    "question": "The image is a 3-frame video strip of a warehouse. Count the red crates in each frame, then report (red_frame3 - red_frame1) * red_frame2.",
+    "gold_answer": "8",
+    "pred_answer": "6",
+    "turns": [
+      {
+        "turn": 0,
+        "raw_text": "<think>I will use Python to compute the aggregate exactly.</think>\n<tool>{\"name\": \"python_exec\", \"args\": {\"code\": \"red = [3, 2, 6]\\nprint((red[2] - red[0]) * red[1])\"}}</tool>",
+        "action_type": "tool",
+        "tool_name": "python_exec",
+        "tool_args": {
+          "code": "red = [3, 2, 6]\nprint((red[2] - red[0]) * red[1])"
+        },
+        "schema_valid": true,
+        "tool_ok": true,
+        "tool_stdout": "6",
+        "tool_error": "",
+        "observation": "OBSERVATION {\"tool\": \"python_exec\", \"ok\": true, \"stdout\": \"6\", \"error\": \"\"}",
+        "gen_seconds": 0.0185,
+        "tool_seconds": 0.0371
+      },
+      {
+        "turn": 1,
+        "raw_text": "<think>The observation gives the value I need; I will answer with it.</think>\n<answer>6</answer>",
+        "action_type": "answer",
+        "tool_name": null,
+        "tool_args": null,
+        "schema_valid": false,
+        "tool_ok": null,
+        "tool_stdout": "",
+        "tool_error": "",
+        "observation": "",
+        "gen_seconds": 0.0076,
+        "tool_seconds": 0.0
+      }
+    ],
+    "annotation": "Perception failure: the trajectory never surfaced the visual facts ['red_frame1', 'red_frame2', 'red_frame3']; no downstream arithmetic could be right."
   }
 ]

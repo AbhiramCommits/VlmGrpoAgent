@@ -104,7 +104,7 @@ def token_logprobs(
     ``advantages`` plus optional pixel tensors.  Only tokens whose label is not
     ``-100`` (the assistant spans) contribute.
     """
-    forward_keys = ("input_ids", "attention_mask", "pixel_values", "pixel_attention_mask")
+    forward_keys = ("input_ids", "attention_mask", "pixel_values", "pixel_attention_mask", "image_grid_thw")
     kwargs = {k: batch[k] for k in forward_keys if k in batch}
     out = model(**kwargs)
     logits = out.logits if hasattr(out, "logits") else out["logits"]

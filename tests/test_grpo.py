@@ -191,7 +191,7 @@ def test_end_to_end_results_json(tiny_run):
     for checkpoint in ("base", "sft", "grpo"):
         for split in ("test", "test_hard"):
             evaluate(checkpoint, split, k=1, cfg=cfg, max_items=4)
-    matrix = run_matrix(cfg, splits=("test", "test_hard"), k=1, max_items=4)
+    matrix = run_matrix(cfg, splits=("test", "test_hard"), k=1, max_items=4, reuse=True)
     results = build_results(cfg, matrix, ("test", "test_hard"))
     for key in ("environment", "config", "metrics", "per_family", "deltas", "failure_mix", "training"):
         assert key in results

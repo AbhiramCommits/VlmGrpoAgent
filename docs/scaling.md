@@ -1,45 +1,43 @@
-# Scaling notes (measured, not estimated)
+# Rollout throughput and training cost
 
-Hardware: **mps**, model tier **tiny** (256,484,928 parameters), dtype **float32**.
+Hardware: **NVIDIA GeForce RTX 4090**, model tier **small** (2,245,915,136 parameters), dtype **bfloat16**.
 
 ## Rollout throughput
 
-Measured with `make bench` on the test split, max 1 turns and 16 new tokens per turn, greedy-free sampling (T=0.9).
+SFT checkpoint on the test split, up to 5 turns and 256 new tokens per turn, T=0.9. One warm-up batch before each row; engine start-up is not included.
 
-| batch size | rollouts | turns | wall (s) | rollouts/min | s/rollout | peak MPS/CUDA mem (MB) |
-|---:|---:|---:|---:|---:|---:|---:|
-| 1 | 1 | 1 | 3.58 | 16.74 | 3.58 | 1693.2 |
-| 4 | 4 | 4 | 9.81 | 24.45 | 2.45 | 3186.5 |
+| backend | batch size | rollouts | turns | wall (s) | rollouts/min | output tokens/s |
+|---|---:|---:|---:|---:|---:|---:|
+| hf | 1 | 8 | 16 | 50.58 | 9.49 | 16.9 |
+| hf | 8 | 32 | 84 | 56.03 | 34.27 | 81.3 |
+| hf | 32 | 32 | 84 | 32.91 | 58.35 | 138.5 |
+| vllm | 1 | 8 | 16 | 7.53 | 63.73 | 113.8 |
+| vllm | 8 | 32 | 84 | 9.75 | 196.87 | 467.2 |
+| vllm | 32 | 32 | 84 | 3.87 | 495.73 | 1176.3 |
 
-## Real GRPO training step
+## GRPO run
 
 | metric | value |
 |---|---:|
-| steps | 3 |
-| group size | 4 |
-| rollouts | 12 |
-| rollouts/min | 1.59 |
-| mean step seconds | 112.51 |
-| peak memory (MB) | 5281.0 |
-| wall clock (min) | 7.5 |
-| skipped zero-variance groups | 1 |
+| steps | 200 |
+| prompts per step x group size | 4 x 8 |
+| rollout backend | vllm |
+| rollouts | 6400 |
+| rollouts/min | 207.02 |
+| mean step seconds | 8.03 |
+| peak memory (MB) | 6260.7 |
+| wall clock (min) | 30.9 |
+| zero-advantage groups | 658 of 800 |
 
-## SFT step
+## SFT run
 
-150 optimizer steps over 400 examples (batch 1 x grad-accum 1), 25.3 min wall clock, final val loss 0.1342.
+187 optimizer steps over 2000 examples (batch 2 x grad-accum 16), 16.1 min wall clock, final val loss 0.0001.
 
-## Not measured on this machine (no CUDA)
+## Multi-GPU: untested
 
-The following commands are wired but were not executed here:
+`vlmgrpo.train_grpo`, the loop behind every result here, uses one device. The only multi-GPU route is TRL's single-turn trainer, and it has never been run on more than one GPU:
 
 ```bash
-# single node, 2-8 GPUs, DeepSpeed ZeRO-2
-accelerate launch --config_file configs/accel/ds_zero2.json --num_processes 4 \
-  -m vlmgrpo.train_grpo --config configs/small.yaml
-
-# FSDP full shard
-accelerate launch --config_file configs/accel/fsdp.yaml --num_processes 4 \
-  -m vlmgrpo.train_grpo --config configs/small.yaml
+accelerate launch --config_file configs/accel/accelerate_ds.yaml --num_processes 2 \
+  -m vlmgrpo.train_grpo_trl --config configs/small.yaml
 ```
-
-Rollout throughput on CUDA is expected to be dominated by generation; pass `--backend vllm` (or `rollout.backend: vllm`) to use the offline vLLM engine when it is installed. The agent records the effective backend in every evaluation JSON and falls back to HF generation with a warning when vLLM/CUDA is unavailable.

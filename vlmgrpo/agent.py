@@ -10,6 +10,8 @@ from __future__ import annotations
 
 import json
 import re
+import shutil
+import tempfile
 import time
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
@@ -18,8 +20,9 @@ from typing import Any
 import torch
 from PIL import Image
 
-from .prompts import TURN_REMINDER, build_messages, format_prompt, observation_text
+from .prompts import NO_ACTION_REPLY, build_messages, format_prompt, observation_text
 from .tools import ToolSandbox, parse_tool_json
+from .utils import save_policy
 from .verify import format_ok, parse_answer_text, verify_tool_call_schema
 
 # --------------------------------------------------------------------------- #
@@ -166,6 +169,12 @@ class HFGenerator:
         self.device = device
         self.tokenizer = getattr(processor, "tokenizer", processor)
 
+    def sync(self, model: Any) -> None:
+        """Generation runs on the trained model itself, so there is nothing to copy."""
+
+    def reseed(self, seed: int) -> None:
+        """``model.generate`` draws from torch's global generator."""
+
     @torch.no_grad()
     def generate(
         self,
@@ -180,7 +189,8 @@ class HFGenerator:
         inputs = {
             k: (v.to(self.device) if torch.is_tensor(v) else v) for k, v in inputs.items()
         }
-        if "input_ids" in inputs and inputs["input_ids"].shape[0] > 1:
+        idefics = getattr(getattr(self.model, "config", None), "model_type", "") == "idefics3"
+        if idefics and inputs["input_ids"].shape[0] > 1:
             # Idefics3/SmolVLM yields NaN logits for left-padded rows (their
             # queries attend to nothing).  Treat the pad prefix as ordinary
             # context instead; generation still starts after the real prompt.
@@ -201,27 +211,51 @@ class HFGenerator:
 
 
 class VLLMGenerator:
-    """Optional offline vLLM backend (CUDA only; requires ``vllm`` installed).
+    """Offline vLLM backend (CUDA only; requires ``vllm`` installed).
 
-    Multi-turn rollouts call this once per turn with the full rendered prompt
-    and the single task image.  When vLLM cannot initialise, :func:`make_generator`
-    logs and falls back to the HF backend -- the fallback is recorded in the
-    results environment block.
+    vLLM holds the base weights and applies the policy as a LoRA adapter. ``sync``
+    writes the current adapter to disk and makes later calls use it, so GRPO has to
+    call it after every update.
     """
 
     name = "vllm"
 
-    def __init__(self, tier: str, dtype: str) -> None:  # pragma: no cover - needs CUDA
+    def __init__(self, tier: str, cfg: Any) -> None:  # pragma: no cover - needs CUDA
         from vllm import LLM  # import guard
 
         from .registry import TIERS
 
         self.llm = LLM(
             model=TIERS[tier]["hf_id"],
-            dtype=None if dtype in ("auto", None) else dtype,
-            trust_remote_code=True,
+            dtype="bfloat16" if cfg.dtype == "auto" else cfg.dtype,
             limit_mm_per_prompt={"image": 1},
+            enable_lora=True,
+            max_lora_rank=cfg.sft.lora_r,
+            max_loras=1,
+            gpu_memory_utilization=cfg.rollout.vllm_memory_fraction,
+            max_model_len=cfg.rollout.vllm_max_model_len,
+            seed=cfg.seed,
         )
+        self.lora: Any = None
+        self.version = 0
+        self.seed = cfg.seed
+        self.directory = tempfile.TemporaryDirectory(prefix="vlmgrpo-adapter-")
+
+    def sync(self, model: Any) -> None:  # pragma: no cover - needs CUDA
+        from vllm.lora.request import LoRARequest
+
+        if not hasattr(model, "peft_config"):
+            return
+        # vLLM is done with the previous adapter, and one per step would fill the disk.
+        shutil.rmtree(Path(self.directory.name) / str(self.version), ignore_errors=True)
+        self.version += 1
+        path = Path(self.directory.name) / str(self.version)
+        save_policy(model, path)
+        # A new id every time: vLLM caches adapters by id.
+        self.lora = LoRARequest(f"policy-{self.version}", self.version, str(path))
+
+    def reseed(self, seed: int) -> None:  # pragma: no cover - needs CUDA
+        self.seed = seed * 1_000_003
 
     def generate(  # pragma: no cover - needs CUDA
         self,
@@ -234,13 +268,19 @@ class VLLMGenerator:
     ) -> list[str]:
         from vllm import SamplingParams
 
-        params = SamplingParams(
-            temperature=float(temperature) if do_sample else 0.0,
-            top_p=float(top_p),
-            max_tokens=int(max_new_tokens),
-        )
+        params = []
+        for _ in prompts:
+            self.seed += 1  # equal prompts must not share a seed
+            params.append(
+                SamplingParams(
+                    temperature=float(temperature) if do_sample else 0.0,
+                    top_p=float(top_p) if do_sample else 1.0,
+                    max_tokens=int(max_new_tokens),
+                    seed=self.seed,
+                )
+            )
         requests = [{"prompt": p, "multi_modal_data": {"image": im}} for p, im in zip(prompts, images)]
-        outputs = self.llm.generate(requests, params)
+        outputs = self.llm.generate(requests, params, use_tqdm=False, lora_request=self.lora)
         return [o.outputs[0].text for o in outputs]
 
 
@@ -261,10 +301,9 @@ def make_generator(model: Any, processor: Any, cfg: Any, tier: str, device: str)
         elif not vllm_available():
             print("[agent] vllm is not installed; falling back to hf")
         else:  # pragma: no cover - CUDA only
-            try:
-                return VLLMGenerator(tier, cfg.dtype)
-            except Exception as exc:
-                print(f"[agent] vllm init failed ({exc}); falling back to hf")
+            generator = VLLMGenerator(tier, cfg)
+            generator.sync(model)
+            return generator
     return HFGenerator(model, processor, device)
 
 
@@ -389,12 +428,8 @@ def run_episodes(
                         state["reason"] = "turn_limit"
                 else:
                     state["history"].append({"role": "assistant", "content": text})
-                    state["history"].append(
-                        {
-                            "role": "user",
-                            "content": "Your previous reply had no parseable <tool> or <answer> block. " + TURN_REMINDER,
-                        }
-                    )
+                    record.observation = NO_ACTION_REPLY
+                    state["history"].append({"role": "user", "content": NO_ACTION_REPLY})
                     if turn_index == int(rc.max_turns) - 1:
                         state["done"] = True
                         state["reason"] = "turn_limit"

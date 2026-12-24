@@ -13,18 +13,19 @@ from __future__ import annotations
 import argparse
 import math
 import time
+from functools import partial
 from pathlib import Path
 from typing import Any
 
 import torch
 from torch.utils.data import DataLoader, Dataset
 
+from .collate import collate_turns
 from .config import RunConfig, load_config
 from .registry import detect_device, dtype_name, load_vlm, pick_model_tier, resolve_dtype
 from .tracking import Tracker
 from .utils import (
     count_params,
-    encode_text,
     git_sha,
     human_hours,
     read_jsonl,
@@ -48,64 +49,6 @@ class SFTDataset(Dataset):
         return self.records[idx]
 
 
-def _load_image(path: str):
-    from PIL import Image
-
-    return Image.open(path).convert("RGB")
-
-
-def make_collate(processor: Any, device: str, max_length: int):
-    tokenizer = processor.tokenizer
-    eos_id = getattr(tokenizer, "eos_token_id", None)
-    pad_id = getattr(tokenizer, "pad_token_id", 0) or 0
-
-    def collate(records: list[dict[str, Any]]) -> dict[str, Any]:
-        input_ids, labels, attn, pixel_values, pixel_masks = [], [], [], [], []
-        for rec in records:
-            enc = processor(
-                text=[rec["prompt_text"]],
-                images=[_load_image(rec["image_path"])],
-                return_tensors="pt",
-                padding=False,
-            )
-            prefix = enc["input_ids"][0].tolist()
-            target = encode_text(tokenizer, rec["target_text"])
-            if eos_id is not None:
-                target = target + [eos_id]
-            if len(prefix) + len(target) > max_length:
-                # never truncate the answer; drop the oldest prompt tokens if needed
-                keep = max(16, max_length - len(target))
-                prefix = prefix[-keep:]
-            ids = prefix + target
-            input_ids.append(ids)
-            labels.append([-100] * len(prefix) + target)
-            attn.append([1] * len(ids))
-            pv = enc.get("pixel_values")
-            if pv is not None:
-                pixel_values.append(pv[0])
-            pm = enc.get("pixel_attention_mask")
-            if pm is not None:
-                pixel_masks.append(pm[0])
-        max_len = max(len(x) for x in input_ids)
-        for i in range(len(input_ids)):
-            pad = max_len - len(input_ids[i])
-            input_ids[i] = input_ids[i] + [pad_id] * pad
-            labels[i] = labels[i] + [-100] * pad
-            attn[i] = attn[i] + [0] * pad
-        batch = {
-            "input_ids": torch.tensor(input_ids, dtype=torch.long, device=device),
-            "attention_mask": torch.tensor(attn, dtype=torch.long, device=device),
-            "labels": torch.tensor(labels, dtype=torch.long, device=device),
-        }
-        if pixel_values:
-            batch["pixel_values"] = torch.stack(pixel_values).to(device)
-        if pixel_masks:
-            batch["pixel_attention_mask"] = torch.stack(pixel_masks).to(device)
-        return batch
-
-    return collate
-
-
 def apply_lora(model: Any, cfg: RunConfig) -> Any:
     from peft import LoraConfig, get_peft_model
 
@@ -120,7 +63,7 @@ def apply_lora(model: Any, cfg: RunConfig) -> Any:
     model = get_peft_model(model, lora_cfg)
     # freeze the vision tower explicitly even if a name matched
     for name, param in model.named_parameters():
-        if "vision_model" in name or "vision_tower" in name:
+        if any(part in name for part in ("vision_model", "vision_tower", "visual.")):
             param.requires_grad_(False)
     return model
 
@@ -188,7 +131,7 @@ def train(
 
     train_ds = SFTDataset(train_rows, cfg.sft.max_length)
     val_ds = SFTDataset(val_rows[: max(1, cfg.sft.val_items * 4)], cfg.sft.max_length)
-    collate = make_collate(processor, device, cfg.sft.max_length)
+    collate = partial(collate_turns, processor, device, cfg.sft.max_length)
     train_loader = DataLoader(train_ds, batch_size=cfg.sft.batch_size, shuffle=True, collate_fn=collate)
     val_loader = DataLoader(val_ds, batch_size=cfg.sft.batch_size, shuffle=False, collate_fn=collate)
 

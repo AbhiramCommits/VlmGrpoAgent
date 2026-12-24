@@ -15,6 +15,8 @@ from typing import Any
 
 from ..config import RunConfig, load_config
 from ..evaluate import evaluate
+from ..registry import gpu_name
+from ..stats import rate_difference
 from ..utils import git_sha, read_json, write_json
 from .failures import save_failure_analysis
 from .plots import make_plots
@@ -39,15 +41,15 @@ def run_matrix(
     splits: tuple[str, ...] = ("test", "test_hard"),
     k: int | None = None,
     max_items: int | None = None,
-    force: bool = False,
+    reuse: bool = False,
 ) -> dict[str, dict[str, Any]]:
-    """Evaluate every checkpoint on every split (reuse existing JSONs unless ``force``)."""
+    """Evaluate every checkpoint on every split (``reuse`` keeps JSONs that already exist)."""
     matrix: dict[str, dict[str, Any]] = {}
     for checkpoint, label in CHECKPOINTS:
         matrix[label] = {}
         for split in splits:
             path = _eval_path(cfg, checkpoint, split)
-            if path.exists() and not force:
+            if reuse and path.exists():
                 metrics = read_json(path)
                 print(f"[compare] reuse {path}")
             else:
@@ -83,7 +85,12 @@ def deltas(matrix: dict[str, dict[str, Any]], split: str) -> dict[str, Any]:
                 b = float(ref.get(metric, 0.0) or 0.0)
                 abs_d[metric] = round(a - b, 4)
                 rel_d[metric] = round((a - b) / b, 4) if b else None
-            out[label][f"vs_{ref_label}"] = {"absolute": abs_d, "relative": rel_d}
+            now, before = current.get("counts_per_task", {}), ref.get("counts_per_task", {})
+            out[label][f"vs_{ref_label}"] = {
+                "absolute": abs_d,
+                "relative": rel_d,
+                "paired": {m: rate_difference(now[m], before[m]) for m in now if m in before},
+            }
     return out
 
 
@@ -111,6 +118,8 @@ def build_results(cfg: RunConfig, matrix: dict[str, dict[str, Any]], splits: tup
             "device": device,
             "model_tier": tier,
             "dtype": dtype,
+            "gpu": gpu_name(),
+            "backend": next(iter(matrix.values()))[splits[0]]["environment"]["backend"],
             "commit_sha": git_sha(),
             "model_id": next(iter(matrix.values()))[splits[0]]["environment"].get("model_id"),
             "model_params": next(iter(matrix.values()))[splits[0]]["environment"].get("model_params"),
@@ -124,7 +133,8 @@ def build_results(cfg: RunConfig, matrix: dict[str, dict[str, Any]], splits: tup
         "config": {
             "seed": cfg.seed,
             "eval_k": cfg.eval.k,
-            "eval_max_items": cfg.eval.max_items,
+            "eval_items": next(iter(matrix.values()))[splits[0]]["n_items"],
+            "eval_seeds": next(iter(matrix.values()))[splits[0]]["seeds"],
             "max_turns": cfg.rollout.max_turns,
             "reward_weights": cfg.reward.__dict__,
             "sft": cfg.sft.__dict__,
@@ -167,7 +177,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--splits", default="test,test_hard")
     parser.add_argument("--k", type=int, default=None)
     parser.add_argument("--max-items", type=int, default=None)
-    parser.add_argument("--force", action="store_true", help="re-run evals even if JSON exists")
+    parser.add_argument("--reuse", action="store_true", help="keep eval JSONs that already exist")
     parser.add_argument("--device", default=None)
     parser.add_argument("--model-tier", default=None)
     args = parser.parse_args(argv)
@@ -177,7 +187,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.model_tier:
         cfg.model_tier = args.model_tier
     splits = tuple(s.strip() for s in args.splits.split(",") if s.strip())
-    matrix = run_matrix(cfg, splits=splits, k=args.k, max_items=args.max_items, force=args.force)
+    matrix = run_matrix(cfg, splits=splits, k=args.k, max_items=args.max_items, reuse=args.reuse)
     results = build_results(cfg, matrix, splits)
     figures = make_plots(cfg)
     print(json.dumps({

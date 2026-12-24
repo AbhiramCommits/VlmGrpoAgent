@@ -44,6 +44,8 @@ class RolloutConfig:
     backend: str = "hf"  # hf | vllm
     batch_size: int = 8
     tool_timeout: float = 2.0
+    vllm_memory_fraction: float = 0.35  # share of the card; training needs the rest
+    vllm_max_model_len: int = 4096
 
 
 @dataclass
@@ -81,6 +83,7 @@ class GRPOConfig:
     kl_kind: str = "k3"  # k1 | k3
     last_turn_only: bool = False
     prompts_per_step: int = 1
+    micro_batch: int = 2
     max_length: int = 1280
     max_new_tokens: int = 192
     max_turns: int = 4
@@ -104,6 +107,7 @@ class EvalConfig:
     max_new_tokens: int = 192
     batch_size: int = 8
     split: str = "test"
+    seeds: list[int] = field(default_factory=lambda: [1234])
 
 
 @dataclass
